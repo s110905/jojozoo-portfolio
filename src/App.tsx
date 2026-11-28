@@ -122,10 +122,22 @@ function HeroVideo({ src, firstFrame, endFrame, width, height, label }: HeroVide
       video.poster = endFrame
       return
     }
-    const start = () => { video.preload = 'auto'; video.play().catch(() => {}) }
+    // 等 load 再下載，避免跟首屏搶頻寬；但 load 可能被卡住的第三方資源（例如擴充功能
+    // 注入的字型）無限延後，所以最多等 2 秒就開始。
+    let started = false
+    const start = () => {
+      if (started) return
+      started = true
+      video.preload = 'auto'
+      video.play().catch(() => {})
+    }
+    const timer = window.setTimeout(start, 2000)
     if (document.readyState === 'complete') start()
     else window.addEventListener('load', start, { once: true })
-    return () => window.removeEventListener('load', start)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('load', start)
+    }
   }, [endFrame])
   return (
     <video ref={videoRef} muted playsInline loop preload="none" poster={firstFrame} width={width} height={height} aria-label={label}>

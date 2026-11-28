@@ -31,8 +31,11 @@ const mask = () => {
   const sec = document.querySelector('#halloween-overview')
   const first = sec.querySelector('details')
   if (first) first.open = true
-  // 只保留前後沒有黏著其他數字的日期、時間與版本號；「12/40 組」這種分數不算日期。
-  const keep = /(?<!\d)\d{4}[-/]\d{1,2}[-/]\d{1,2}(?!\d)|(?<![\d:])\d{1,2}:\d{2}(?![\d:])|(?<![\d/])\d{1,2}\/\d{1,2}(?![\d/])(?!\s*[組張人份次筆])|\bV\d{1,3}\b/g
+  // 保留完整日期、時間與版本號。
+  const keep = /(?<!\d)\d{4}[-/]\d{1,2}[-/]\d{1,2}(?!\d)|(?<![\d:])\d{1,2}:\d{2}(?![\d:])|\bV\d{1,3}\b/g
+  // 「10/31」這種月/日只在整格就是日期時保留（可帶星期）。夾在句子裡的一律打碼，
+  // 否則「12/40」「3/12」這種沒接單位的分數會被當成日期以明碼露出。
+  const monthDay = /^(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])(\s*[（(][一二三四五六日][)）])?$/
   const pureNumber = /^(NT\$\s*)?[\d,.\s%]+$/
   let blurred = 0
   let starred = 0
@@ -43,6 +46,7 @@ const mask = () => {
     const text = node.nodeValue
     if (!/\d/.test(text)) continue
     const trimmed = text.trim()
+    if (monthDay.test(trimmed)) continue
     if (pureNumber.test(trimmed) && !/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
       const span = document.createElement('span')
       span.dataset.masked = '1'
@@ -68,7 +72,7 @@ const mask = () => {
   const digitsLeft = [...sec.querySelectorAll('*')]
     .filter(e => e.children.length === 0 && !e.dataset.masked && /\d/.test(e.textContent))
     .map(e => e.textContent.trim())
-    .filter(t => t.replace(keep, '').match(/\d/))
+    .filter(t => !monthDay.test(t) && t.replace(keep, '').match(/\d/))
   return { blurred, starred, digitsLeft }
 }
 
@@ -104,7 +108,9 @@ for (const shot of shots) {
     while (walker.nextNode()) {
       const n = walker.currentNode
       if (n.parentElement.dataset.masked) continue
-      const rest = n.nodeValue.replace(/\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}:\d{2}|\d{1,2}\/\d{1,2}|V\d{1,3}/g, '')
+      // 規則與 mask() 一致：月/日只在整格就是日期時放行。
+      if (/^(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])(\s*[（(][一二三四五六日][)）])?$/.test(n.nodeValue.trim())) continue
+      const rest = n.nodeValue.replace(/\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}:\d{2}|V\d{1,3}/g, '')
       if (/\d/.test(rest)) unmasked++
     }
     return { unmasked, masked: sec.querySelectorAll('[data-masked]').length }

@@ -277,8 +277,9 @@ export const projects: Project[] = [
   },
 ]
 
-// 首頁完整案例庫上方那條產品縮圖的順序。挑的是有錄示範影片、因此有海報圖的 14 個案例
-// （06 與 11 沒錄，不在此列），縮圖由 scripts/build-thumbs.mjs 從海報圖壓出來。
+// 首頁完整案例庫上方那條產品縮圖的順序。14 個有示範影片的案例，縮圖由 scripts/build-thumbs.mjs
+// 從海報圖壓出來（06 與 11 沒錄，不在此列）；19、20 沒有影片，縮圖是手動從截圖裁的
+// （19 取本機 3D 園區畫面，20 取已打碼的 card.png），重錄影片時不會被覆蓋。
 // 排序是刻意的：先放畫面最完整、最能代表「產品」的幾個，再帶到活動與自動化。
 export const stripSlugs = [
   '01-summer-camp',
@@ -288,11 +289,13 @@ export const stripSlugs = [
   '03-hotel-partner-system',
   '02-payment-system',
   '12-webar-park-guide',
+  '19-virtual-park-3d',
   '05-ticket-price-calculator',
   '04-children-drawing-contest',
   '10-line-lucky-draw',
   '07-kuangsan-collaboration',
   '15-meta-ads-warroom',
+  '20-campaign-measurement',
   '16-seo-analytics',
   '08-pos-autoclicker',
 ]

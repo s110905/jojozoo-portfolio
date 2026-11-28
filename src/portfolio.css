@@ -50,7 +50,7 @@
 .device-toolbar { height: 24px; display: flex; align-items: center; gap: 5px; padding-inline: 8px; color: #c5cbd8; }
 .device-toolbar i { width: 5px; height: 5px; background: #89929e; border-radius: 50%; }
 .device-toolbar span { margin-left: auto; font-size: 9px; }
-.desktop-mockup img { width: 100%; height: auto; border-radius: 3px; }
+.desktop-mockup img, .desktop-mockup video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 3px; background: #4f7a3a; }
 .phone-mockup { position: absolute; width: 27%; aspect-ratio: .47; right: 0; bottom: 10px; border: 7px solid #19202b; border-radius: 28px; background: #19202b; overflow: hidden; transform: rotate(9deg); box-shadow: 8px 16px 24px #18383229; transition: transform .3s; }
 .phone-mockup:hover { transform: rotate(5deg) translateY(-5px); }
 .phone-mockup::after { content: ''; position: absolute; top: 5px; left: 29%; width: 42%; height: 13px; border-radius: 16px; background: #19202b; }

@@ -3,7 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { categoryLabels, filterOptions, projects, stripProjects, thumbSrc, type ProjectFilter } from './data/projects'
 import './portfolio.css'
 
-const campImage = '/images/cases/01-summer-camp/result.webp'
+// 首屏桌機框放官網首頁影片。先顯示第一格（9 KB，當 LCP），網頁載入完才開始下載影片，
+// 首屏不會因為影片變慢；減少動態效果的人改看最後一格（標題已進場）的靜態圖。
+const heroFirstFrame = '/images/cases/21-homepage-hero-video/hero-first.webp'
+const heroEndFrame = '/images/cases/21-homepage-hero-video/hero-end.webp'
 const huntImage = '/videos/行銷活動/14-anniversary-find-four.jpg'
 // 三張精選大卡放廣告投放相關案例。戰情室與量測機制的畫面都是打碼後的實際截圖
 //（量測機制那張由 scripts/capture-warroom-masked.mjs 產生）。
@@ -106,6 +109,28 @@ function ProductStrip() {
   )
 }
 
+function HeroVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.poster = heroEndFrame
+      return
+    }
+    const start = () => { video.preload = 'auto'; video.play().catch(() => {}) }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => window.removeEventListener('load', start)
+  }, [])
+  return (
+    <video ref={videoRef} muted playsInline loop preload="none" poster={heroFirstFrame} width="1280" height="720" aria-label="九九峰官網首頁影片大圖：大嘴鳥飛入停穩後標題進場">
+      <source src={`${heroVideoBase}.webm`} type="video/webm" />
+      <source src={`${heroVideoBase}.mp4`} type="video/mp4" />
+    </video>
+  )
+}
+
 function Hero() {
   return (
     <section className="portfolio-hero page-width" id="top" aria-labelledby="intro-title">
@@ -118,10 +143,10 @@ function Hero() {
             <a className="portfolio-button portfolio-button-secondary" href={contactHref} onClick={() => trackContactClick('hero_cta')}>聊聊你的需求 <ArrowUpRight size={19} aria-hidden="true" /></a>
           </div>
         </div>
-        <div className="project-composition" aria-label="夏令營報名與園區集點系統實際畫面">
-          <a className="desktop-mockup" href={caseUrl('01-summer-camp')} onClick={() => trackCaseClick('01-summer-camp', 'hero_mockup')} aria-label="查看夏令營報名系統案例">
-            <div className="device-toolbar" aria-hidden="true"><i /><i /><i /><span>jojozoo summer camp</span></div>
-            <img src={campImage} alt="九九峰夏令營報名網站" width="1400" height="788" fetchPriority="high" />
+        <div className="project-composition" aria-label="官網首頁影片大圖與園區集點系統實際畫面">
+          <a className="desktop-mockup" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'hero_mockup')} aria-label="查看官網首頁影片大圖改版案例">
+            <div className="device-toolbar" aria-hidden="true"><i /><i /><i /><span>jojozoopark.com</span></div>
+            <HeroVideo />
           </a>
           <a className="phone-mockup" href={caseUrl('14-anniversary-find-four')} onClick={() => trackCaseClick('14-anniversary-find-four', 'hero_mockup')} aria-label="查看周年慶集點系統案例">
             <img src={huntImage} alt="尋4大作戰掃碼與集點進度" width="1280" height="720" fetchPriority="high" />

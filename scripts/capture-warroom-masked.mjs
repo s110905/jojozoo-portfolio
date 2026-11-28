@@ -6,8 +6,8 @@
 //   node scripts/capture-warroom-masked.mjs <戰情室活動頁.html>
 //
 // 打碼方式：
-//   - 純數字的欄位先把每個數字換成亂數，再加模糊。圖裡因此不存在原始數字，
-//     不是「蓋住」而已，放大或反模糊都還原不回來。
+//   - 純數字的欄位一律換成四位亂數，再加模糊。圖裡因此不存在原始數字，
+//     也看不出原本的位數，放大或反模糊都還原不回來。
 //   - 句子裡夾帶的數字（預算、張數、組數）換成＊。
 //   - 日期、時間與素材版本號不是營運數字，保留。
 // 跑完會印出打碼數量與「仍含數字的欄位」，後者應該只剩日期。
@@ -46,7 +46,8 @@ const mask = () => {
     if (pureNumber.test(trimmed) && !/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
       const span = document.createElement('span')
       span.dataset.masked = '1'
-      span.textContent = text.replace(/\d/g, () => String(Math.floor(Math.random() * 10)))
+      // 一律換成四位亂數：模糊塊的寬度相同，看不出原本是幾位數。
+      span.textContent = String(1000 + Math.floor(Math.random() * 9000))
       span.style.cssText = 'filter: blur(7px); display: inline-block;'
       node.replaceWith(span)
       blurred++

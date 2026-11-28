@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { categoryLabels, filterOptions, projects, stripProjects, thumbSrc, type ProjectFilter } from './data/projects'
 import './portfolio.css'
+import OutputStats from './OutputStats'
 
 // 首屏桌機框與手機框都放官網首頁影片。先顯示第一格（9 KB，當 LCP），網頁載入完才開始下載影片，
 // 首屏不會因為影片變慢；減少動態效果的人改看最後一格（標題已進場）的靜態圖。
@@ -349,6 +350,7 @@ export default function App() {
           <ProductStrip />
           <ProjectIndex />
         </section>
+        <OutputStats />
         <About />
         <section className="portfolio-contact" id="contact">
           <div className="page-width"><h2>一起，把下一個想法做出來。</h2><a href={contactHref} onClick={() => trackContactClick('contact_section')}>s110905toyo@gmail.com <ArrowUpRight aria-hidden="true" /></a></div>

@@ -162,8 +162,69 @@
 .portfolio-footer .wordmark { font-size: 17px; }
 .portfolio-footer > span { font-size: 12px; color: var(--portfolio-muted); }
 
+/* 產出節奏：四個數字、每日熱力圖（單一色相五級）、類別長條。資料來自 public/public-stats.json。 */
+.output-stats { padding-block: 72px 76px; border-top: 1px solid var(--portfolio-line); }
+.output-head { display: grid; grid-template-columns: .75fr 1.25fr; gap: 70px; align-items: end; }
+.output-head h2 { font-size: clamp(32px, 3.6vw, 50px); line-height: 1.3; letter-spacing: -.05em; }
+.output-head p { max-width: 730px; font-size: 15px; line-height: 1.9; color: var(--portfolio-muted); }
+.output-tiles { display: grid; grid-template-columns: repeat(4, 1fr); margin: 40px 0 0; border-block: 1px solid var(--portfolio-line); }
+.output-tiles > div { display: flex; flex-direction: column-reverse; gap: 4px; padding: 22px 24px; border-left: 1px solid var(--portfolio-line); }
+.output-tiles > div:first-child { border-left: 0; padding-left: 0; }
+.output-tiles dd { margin: 0; font-size: clamp(30px, 3.2vw, 44px); font-weight: 800; letter-spacing: -.04em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.output-tiles dt { font-size: 13px; color: var(--portfolio-muted); }
+.output-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 56px; margin-top: 40px; align-items: start; }
+.output-stats figure { margin: 0; min-width: 0; }
+.output-stats figcaption { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+.heatmap-frame { display: grid; grid-template-columns: 18px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 6px; row-gap: 6px; }
+.heatmap-months { grid-column: 2; display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: 3px; font-size: 11px; color: var(--portfolio-muted); white-space: nowrap; }
+.heatmap-months span { overflow: visible; }
+.heatmap-days { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; font-size: 10px; line-height: 1; color: var(--portfolio-muted); align-items: center; }
+.heatmap-cells { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); grid-template-rows: repeat(7, auto); gap: 3px; }
+.heatmap-cells > * { aspect-ratio: 1; border-radius: 2px; }
+.heatmap-cells > span { cursor: default; outline-offset: 1px; }
+.heatmap-cells > span:hover, .heatmap-cells > span.is-active { outline: 2px solid var(--portfolio-text); }
+.heat-0 { background: #eef3ef; }
+.heat-1 { background: #bfdcd2; }
+.heat-2 { background: #7fbaa8; }
+.heat-3 { background: #3a8c77; }
+.heat-4 { background: #135446; }
+.heatmap-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px; padding-left: 24px; font-size: 12.5px; color: var(--portfolio-muted); }
+.heatmap-readout { font-variant-numeric: tabular-nums; color: var(--portfolio-text); }
+.heatmap-legend { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.heatmap-legend i { width: 11px; height: 11px; border-radius: 2px; }
+.heatmap-legend i:first-child { margin-left: 4px; }
+.heatmap-legend i:last-child { margin-right: 4px; }
+.heatmap-notes { margin: 16px 0 0; padding: 0 0 0 24px; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.75; color: var(--portfolio-muted); list-style: none; }
+.heatmap-notes li::before { content: '※ '; }
+.output-categories ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.output-categories li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 3em; align-items: center; gap: 12px; font-size: 13.5px; }
+.category-name { color: var(--portfolio-text); }
+.category-bar { height: 12px; }
+.category-bar i { display: block; height: 100%; min-width: 2px; background: var(--portfolio-accent); border-radius: 0 4px 4px 0; }
+.category-count { text-align: right; color: var(--portfolio-muted); font-variant-numeric: tabular-nums; }
+
 @media (min-width: 1600px) {
   .product-strip li { width: 196px; }
+}
+@media (max-width: 1100px) {
+  .output-grid { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (max-width: 700px) {
+  .output-stats { padding-block: 44px 48px; }
+  .output-head { grid-template-columns: 1fr; gap: 14px; }
+  .output-head h2 { font-size: 34px; }
+  .output-head p { font-size: 14px; }
+  .output-tiles { grid-template-columns: repeat(2, 1fr); margin-top: 28px; }
+  .output-tiles > div { padding: 16px 0 16px 16px; }
+  .output-tiles > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .output-tiles > div:nth-child(n + 3) { border-top: 1px solid var(--portfolio-line); }
+  .heatmap-frame { grid-template-columns: 14px minmax(0, 1fr); column-gap: 4px; }
+  .heatmap-cells, .heatmap-months, .heatmap-days { gap: 2px; }
+  .heatmap-months { font-size: 9.5px; }
+  .heatmap-foot { flex-direction: column; align-items: flex-start; gap: 8px; padding-left: 18px; }
+  .heatmap-notes { padding-left: 18px; font-size: 12px; }
+  .output-categories li { grid-template-columns: 8.4em minmax(0, 1fr) 2.6em; gap: 10px; font-size: 13px; }
+  .category-name { white-space: nowrap; }
 }
 @media (max-width: 1100px) {
   .portfolio-root .page-width { width: calc(100% - 64px); }

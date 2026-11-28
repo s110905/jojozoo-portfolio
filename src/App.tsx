@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 import { categoryLabels, filterOptions, projects, stripProjects, thumbSrc, type ProjectFilter } from './data/projects'
 import './portfolio.css'
 
-// 首屏桌機框放官網首頁影片。先顯示第一格（9 KB，當 LCP），網頁載入完才開始下載影片，
+// 首屏桌機框與手機框都放官網首頁影片。先顯示第一格（9 KB，當 LCP），網頁載入完才開始下載影片，
 // 首屏不會因為影片變慢；減少動態效果的人改看最後一格（標題已進場）的靜態圖。
 const heroFirstFrame = '/images/cases/21-homepage-hero-video/hero-first.webp'
 const heroEndFrame = '/images/cases/21-homepage-hero-video/hero-end.webp'
-const huntImage = '/videos/行銷活動/14-anniversary-find-four.jpg'
+// 手機框放同一個首頁的手機直式版（390×844 錄製），規則與桌機框相同。
+const heroMobileFirstFrame = '/images/cases/21-homepage-hero-video/hero-mobile-first.webp'
+const heroMobileEndFrame = '/images/cases/21-homepage-hero-video/hero-mobile-end.webp'
 // 三張精選大卡放廣告投放相關案例。戰情室與量測機制的畫面都是打碼後的實際截圖
 //（量測機制那張由 scripts/capture-warroom-masked.mjs 產生）。
 const adsImage = '/videos/行銷活動/15-meta-ads-warroom.jpg'
@@ -109,24 +111,26 @@ function ProductStrip() {
   )
 }
 
-function HeroVideo() {
+type HeroVideoProps = { src: string; firstFrame: string; endFrame: string; width: number; height: number; label: string }
+
+function HeroVideo({ src, firstFrame, endFrame, width, height, label }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      video.poster = heroEndFrame
+      video.poster = endFrame
       return
     }
     const start = () => { video.preload = 'auto'; video.play().catch(() => {}) }
     if (document.readyState === 'complete') start()
     else window.addEventListener('load', start, { once: true })
     return () => window.removeEventListener('load', start)
-  }, [])
+  }, [endFrame])
   return (
-    <video ref={videoRef} muted playsInline loop preload="none" poster={heroFirstFrame} width="1280" height="720" aria-label="九九峰官網首頁影片大圖：大嘴鳥飛入停穩後標題進場">
-      <source src={`${heroVideoBase}.webm`} type="video/webm" />
-      <source src={`${heroVideoBase}.mp4`} type="video/mp4" />
+    <video ref={videoRef} muted playsInline loop preload="none" poster={firstFrame} width={width} height={height} aria-label={label}>
+      <source src={`${src}.webm`} type="video/webm" />
+      <source src={`${src}.mp4`} type="video/mp4" />
     </video>
   )
 }
@@ -143,13 +147,13 @@ function Hero() {
             <a className="portfolio-button portfolio-button-secondary" href={contactHref} onClick={() => trackContactClick('hero_cta')}>聊聊你的需求 <ArrowUpRight size={19} aria-hidden="true" /></a>
           </div>
         </div>
-        <div className="project-composition" aria-label="官網首頁影片大圖與園區集點系統實際畫面">
+        <div className="project-composition" aria-label="官網首頁影片大圖的桌機與手機實際畫面">
           <a className="desktop-mockup" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'hero_mockup')} aria-label="查看官網首頁影片大圖改版案例">
-            <div className="device-toolbar" aria-hidden="true"><i /><i /><i /><span>jojozoopark.com</span></div>
-            <HeroVideo />
+            <div className="device-toolbar" aria-hidden="true"><i /><i /><i /><span>官網首頁改版</span></div>
+            <HeroVideo src={heroVideoBase} firstFrame={heroFirstFrame} endFrame={heroEndFrame} width={1280} height={720} label="官網首頁影片大圖桌機版：大嘴鳥飛入停穩後標題進場（網站資訊已打馬賽克）" />
           </a>
-          <a className="phone-mockup" href={caseUrl('14-anniversary-find-four')} onClick={() => trackCaseClick('14-anniversary-find-four', 'hero_mockup')} aria-label="查看周年慶集點系統案例">
-            <img src={huntImage} alt="尋4大作戰掃碼與集點進度" width="1280" height="720" fetchPriority="high" />
+          <a className="phone-mockup" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'hero_mockup')} aria-label="查看官網首頁影片大圖改版案例（手機版）">
+            <HeroVideo src={`${heroVideoBase}-mobile`} firstFrame={heroMobileFirstFrame} endFrame={heroMobileEndFrame} width={390} height={844} label="官網首頁影片大圖手機版（網站資訊已打馬賽克）" />
           </a>
         </div>
       </div>
@@ -237,7 +241,7 @@ function WebsiteCase() {
   return (
     <section className="website-case" aria-labelledby="website-case-title">
       <div className="website-media">
-        <video ref={videoRef} muted playsInline loop controls preload="none" poster={`${heroVideoBase}.jpg`} width="1280" height="720" aria-label="九九峰官網首頁載入畫面：大嘴鳥飛入停穩後標題進場">
+        <video ref={videoRef} muted playsInline loop controls preload="none" poster={`${heroVideoBase}.jpg`} width="1280" height="720" aria-label="官網首頁載入畫面：大嘴鳥飛入停穩後標題進場（網站資訊已打馬賽克）">
           <source src={`${heroVideoBase}.webm`} type="video/webm" />
           <source src={`${heroVideoBase}.mp4`} type="video/mp4" />
         </video>
@@ -245,16 +249,15 @@ function WebsiteCase() {
       <div className="website-copy">
         <p className="advertising-eyebrow">官網改版實績 · 2026 年 11 月</p>
         <h3 id="website-case-title">官網首頁影片大圖</h3>
-        <p className="advertising-description">把九九峰動物樂園官網首頁的空拍圖換成大嘴鳥飛入的短影片，等鳥停穩，標題與優惠卡才淡入。換成影片的同時把載入速度壓下來，影片出狀況時文字照樣出現。</p>
+        <p className="advertising-description">把休閒園區官網首頁的空拍圖換成大嘴鳥飛入的短影片，等鳥停穩，標題與優惠卡才淡入。換成影片的同時把載入速度壓下來，影片出狀況時文字照樣出現。</p>
         <dl className="website-stats">
           <div><dt>手機慢速 4G LCP</dt><dd>2.4 <span>秒</span></dd></div>
           <div><dt>桌機 LCP</dt><dd>0.57 <span>秒</span></dd></div>
           <div><dt>版面位移 CLS</dt><dd>0</dd></div>
         </dl>
-        <p className="advertising-note">改版當天以未登入、停用快取的 Chrome 實測；手機慢速 4G 修正前為 9.9 秒。畫面中的大嘴鳥為 AI 生成。</p>
+        <p className="advertising-note">改版當天以未登入、停用快取的 Chrome 實測；手機慢速 4G 修正前為 9.9 秒。畫面中的大嘴鳥為 AI 生成，網站資訊已打馬賽克。</p>
         <div className="advertising-actions">
           <a className="portfolio-button" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'featured_card')}>看改版怎麼做 <ArrowRight size={18} aria-hidden="true" /></a>
-          <a className="advertising-contact" href="https://www.jojozoopark.com/" target="_blank" rel="noopener">看正式網站 <ArrowUpRight size={18} aria-hidden="true" /></a>
         </div>
       </div>
     </section>

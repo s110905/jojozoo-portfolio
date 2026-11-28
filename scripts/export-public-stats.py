@@ -8,7 +8,7 @@
 - 對話整理紀錄：只看路徑上的專案名與日期資料夾（D:\\我的專案\\<專案>\\docs\\conversations\\YYYY-MM-DD\\*.md），
   不開檔。
 - git commit：只取日期與 repo 名，且只算本人提交（作者信箱為 git 全域設定的 user.email、
-  GitHub 帳號的 noreply 信箱，或環境變數 PUBLIC_STATS_AUTHORS 以逗號列出的信箱；信箱不寫在程式裡）。
+  GitHub 帳號 s110905 的 noreply 信箱，或環境變數 PUBLIC_STATS_AUTHORS 以逗號列出的信箱；個人信箱不寫在程式裡）。
   commit 訊息只在記憶體裡比對，用來排除 "automated nightly" 備份 commit，不會輸出。
 
 寫檔前會檢查 JSON：key 必須在白名單內，值只能是整數、YYYY-MM-DD 日期或下方對照表裡的類別名；

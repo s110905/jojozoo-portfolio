@@ -120,7 +120,7 @@ export default function OutputStats() {
                 onKeyDown={onKeyDown}
                 onFocus={() => { if (activeIndex === null && cells[lastIndex]) { setActiveIndex(lastIndex); setKeyboardText(describe(cells[lastIndex]!)) } }}
                 onBlur={() => setActiveIndex(null)}
-                onMouseLeave={() => setActiveIndex(null)}
+                onMouseLeave={event => { if (document.activeElement !== event.currentTarget) setActiveIndex(null) }}
               >
                 {cells.map((cell, i) => cell ? (
                   <span

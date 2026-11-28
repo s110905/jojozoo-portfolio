@@ -4,7 +4,7 @@
 
 ### 把「剪完才發現剪錯」的重工往前移：剪接單核准後才渲染，輸出後自動檢查壞檔
 
-> 開發中。工具鏈已完成，重構前後畫面逐格一致，截斷檔與全黑無聲片都會被自動擋下；第一支影片的剪接單待確認，完整渲染還沒跑完。
+> 開發中。工具鏈已完成，重構前後抽樣 6 個畫面逐位元組相同，截斷檔與全黑無聲片都會被自動擋下；第一支影片的剪接單待確認，完整渲染還沒跑完。
 
 ![Project Status](https://img.shields.io/badge/Status-In%20Development-orange)
 ![Tech Stack](https://img.shields.io/badge/Stack-Remotion%20%7C%20TypeScript%20%7C%20Python-blue)

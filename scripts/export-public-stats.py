@@ -7,12 +7,14 @@
 只計數，不讀內容：
 - 對話整理紀錄：只看路徑上的專案名與日期資料夾（D:\\我的專案\\<專案>\\docs\\conversations\\YYYY-MM-DD\\*.md），
   不開檔。
-- git commit：只取日期與 repo 名。commit 訊息只在記憶體裡比對，用來排除 "automated nightly"
-  備份 commit，不會輸出。
+- git commit：只取日期與 repo 名，且只算本人提交（作者信箱為 git 全域設定的 user.email、
+  GitHub 帳號的 noreply 信箱，或環境變數 PUBLIC_STATS_AUTHORS 以逗號列出的信箱；信箱不寫在程式裡）。
+  commit 訊息只在記憶體裡比對，用來排除 "automated nightly" 備份 commit，不會輸出。
 
 寫檔前會檢查 JSON：key 必須在白名單內，值只能是整數、YYYY-MM-DD 日期或下方對照表裡的類別名；
 出現其他字串就報錯中止，不寫檔。
 """
+import datetime
 import glob
 import json
 import os
@@ -22,7 +24,7 @@ import sys
 
 PROJECTS_ROOT = r"D:\我的專案"
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "public-stats.json")
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 # 專案 → 對外類別。對照表由使用者核可（2026-11-28），不在表內的專案歸「其他」。
@@ -41,15 +43,37 @@ CATEGORY_MAP = {
 OTHER = "其他"
 # 不計入的專案：私人事務或非工作用途。全域紀錄（~/.claude/conversation-records）同樣不計。
 EXCLUDED = {"home-pc", "shopee"}
-# 備份與封存目錄，不是工作產出。
-SKIP_DIRS = {"_prod_backup_20260808", "linegate-backups", "linegate-releases", "linegate-secrets", ".claude"}
+# 備份、發版快照與機密目錄不是工作產出，依名稱規則略過（不在公開 repo 列出實際目錄名）。
+SKIP_DIR_RE = re.compile(r"(backup|release|secret)s?$|^_prod_|^\.", re.I)
+GITHUB_NOREPLY_RE = re.compile(r"^\d+\+s110905@users\.noreply\.github\.com$", re.I)
 
 PROJECT_TO_CATEGORY = {p: c for c, ps in CATEGORY_MAP.items() for p in ps}
 ALLOWED_CATEGORIES = set(CATEGORY_MAP) | {OTHER}
 
 
 def counted(project):
-    return project not in EXCLUDED and project not in SKIP_DIRS
+    return project not in EXCLUDED and not SKIP_DIR_RE.search(project)
+
+
+def is_valid_date(s):
+    if not isinstance(s, str) or not DATE_RE.fullmatch(s):
+        return False
+    try:
+        datetime.date.fromisoformat(s)
+    except ValueError:
+        return False
+    return True
+
+
+def own_authors():
+    r = subprocess.run(["git", "config", "--global", "user.email"], capture_output=True, text=True,
+                       creationflags=NO_WINDOW)
+    emails = {e.strip().lower() for e in os.environ.get("PUBLIC_STATS_AUTHORS", "").split(",") if e.strip()}
+    if r.stdout.strip():
+        emails.add(r.stdout.strip().lower())
+    if not emails:
+        sys.exit("找不到本人信箱：請設定 git 全域 user.email 或 PUBLIC_STATS_AUTHORS")
+    return emails
 
 
 def collect_records():
@@ -59,7 +83,7 @@ def collect_records():
         day_dir = os.path.dirname(p)
         day = os.path.basename(day_dir)
         project = os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(day_dir))))
-        if DATE_RE.match(day) and counted(project):
+        if is_valid_date(day) and counted(project):
             out.append((day, project))
     return out
 
@@ -67,19 +91,24 @@ def collect_records():
 def collect_commits():
     """回傳 [(日期, repo)]，排除 automated nightly 備份 commit，依 (repo, hash) 去重。"""
     out, seen = [], set()
+    authors = own_authors()
     for g in glob.glob(os.path.join(PROJECTS_ROOT, "*", ".git")):
         repo_dir = os.path.dirname(g)
         repo = os.path.basename(repo_dir)
         if not counted(repo):
             continue
-        r = subprocess.run(["git", "-C", repo_dir, "log", "--all", "--no-merges", "--format=%h%x1f%ad%x1f%s",
+        r = subprocess.run(["git", "-C", repo_dir, "log", "--branches", "--tags", "--remotes", "--no-merges",
+                            "--format=%h%x1f%ad%x1f%ae%x1f%s",
                             "--date=short"], capture_output=True, text=True, encoding="utf-8", errors="ignore",
                            timeout=60, creationflags=NO_WINDOW)
         if r.returncode != 0:
             sys.exit("git log 失敗：%s" % repo)
         for line in r.stdout.splitlines():
             parts = line.split("\x1f")
-            if len(parts) != 3 or "automated nightly" in parts[2]:
+            if len(parts) != 4 or "automated nightly" in parts[3]:
+                continue
+            email = parts[2].strip().lower()
+            if email not in authors and not GITHUB_NOREPLY_RE.match(email):
                 continue
             if (repo, parts[0]) in seen:
                 continue
@@ -124,14 +153,14 @@ def validate(data):
     if set(data) != {"daily", "totals", "categories"}:
         errors.append("頂層欄位不符：%s" % sorted(data))
     for k, v in data.get("daily", {}).items():
-        if not DATE_RE.match(k) or not is_count(v):
+        if not is_valid_date(k) or not is_count(v):
             errors.append("daily 欄位不合法：%r" % k)
     totals = data.get("totals", {})
     if set(totals) != set(TOTALS_KEYS):
         errors.append("totals 欄位不符")
     for k, kind in TOTALS_KEYS.items():
         v = totals.get(k)
-        ok = isinstance(v, str) and DATE_RE.match(v) if kind == "date" else is_count(v)
+        ok = is_valid_date(v) if kind == "date" else is_count(v)
         if not ok:
             errors.append("totals.%s 值不合法" % k)
     for k, v in data.get("categories", {}).items():
@@ -143,11 +172,14 @@ def validate(data):
             for k, v in x.items():
                 yield k
                 yield from walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from walk(v)
         elif isinstance(x, str):
             yield x
     allowed_strings = ALLOWED_CATEGORIES | {"daily", "totals", "categories"} | set(TOTALS_KEYS)
     for s in walk(data):
-        if s not in allowed_strings and not DATE_RE.match(s):
+        if s not in allowed_strings and not is_valid_date(s):
             errors.append("出現不允許的字串：%r" % s)
     if errors:
         sys.exit("public-stats.json 檢查未通過，未寫檔：\n- " + "\n- ".join(errors[:20]))

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type KeyboardEvent } from 'react'
 // 由 scripts/export-public-stats.py 手動匯出，只含日期、數字與核可的類別名，不含任何紀錄內容。
 import stats from '../public/public-stats.json'
 
@@ -56,7 +56,25 @@ function monthLabels(weeks: ReturnType<typeof buildWeeks>) {
 export default function OutputStats() {
   const weeks = useMemo(buildWeeks, [])
   const months = useMemo(() => monthLabels(weeks), [weeks])
-  const [active, setActive] = useState<{ date: string; count: number } | null>(null)
+  // 格子依週排成欄（auto-flow column），flat 的第 i 格就是第 floor(i/7) 週、星期 i%7。
+  const cells = useMemo(() => weeks.flat(), [weeks])
+  const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const [keyboardText, setKeyboardText] = useState('')
+  const active = activeIndex === null ? null : cells[activeIndex]
+  const lastIndex = useMemo(() => cells.reduce((last, cell, i) => (cell ? i : last), -1), [cells])
+  const describe = (cell: { date: string; count: number }) => `${formatDate(cell.date)}：${cell.count} 筆`
+  // 整個熱力圖只有一個 Tab 停留點，方向鍵在格子間移動（左右換週、上下換天）。
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key]
+    if (step === undefined) return
+    event.preventDefault()
+    const next = (activeIndex ?? lastIndex) + (activeIndex === null ? 0 : step)
+    const cell = cells[next]
+    if (cell) {
+      setActiveIndex(next)
+      setKeyboardText(describe(cell))
+    }
+  }
   const { totals } = data
   const categories = Object.entries(data.categories)
   const maxCategory = Math.max(...categories.map(([, n]) => n))
@@ -87,34 +105,38 @@ export default function OutputStats() {
         <div className="output-grid">
           <figure className="output-heatmap">
             <figcaption>每日產出數（紀錄＋提交）</figcaption>
-            <div className="heatmap-frame" style={{ ['--weeks' as string]: weeks.length }}>
+            <div className="heatmap-frame">
               <div className="heatmap-months" aria-hidden="true">
                 {months.map((label, i) => <span key={i}>{label}</span>)}
               </div>
               <div className="heatmap-days" aria-hidden="true">
                 {weekdayLabels.map((label, i) => <span key={i}>{label}</span>)}
               </div>
-              <div className="heatmap-cells" role="list" onMouseLeave={() => setActive(null)}>
-                {weeks.flatMap((week, w) => week.map((cell, d) => cell ? (
+              <div
+                className="heatmap-cells"
+                role="img"
+                tabIndex={0}
+                aria-label={`每日產出熱力圖，${formatDate(totals.first_date)} 到 ${formatDate(totals.last_date)}。用方向鍵逐日查看數量。`}
+                onKeyDown={onKeyDown}
+                onFocus={() => { if (activeIndex === null && cells[lastIndex]) { setActiveIndex(lastIndex); setKeyboardText(describe(cells[lastIndex]!)) } }}
+                onBlur={() => setActiveIndex(null)}
+                onMouseLeave={() => setActiveIndex(null)}
+              >
+                {cells.map((cell, i) => cell ? (
                   <span
                     key={cell.date}
-                    role="listitem"
-                    tabIndex={0}
-                    className={`heat-${levelOf(cell.count)}${active?.date === cell.date ? ' is-active' : ''}`}
-                    style={{ gridColumn: w + 1, gridRow: d + 1 }}
-                    aria-label={`${formatDate(cell.date)}：${cell.count} 筆`}
-                    title={`${formatDate(cell.date)}：${cell.count} 筆`}
-                    onMouseEnter={() => setActive(cell)}
-                    onFocus={() => setActive(cell)}
-                    onBlur={() => setActive(null)}
+                    className={`heat-${levelOf(cell.count)}${activeIndex === i ? ' is-active' : ''}`}
+                    title={describe(cell)}
+                    onMouseEnter={() => setActiveIndex(i)}
                   />
-                ) : <i key={`${w}-${d}`} style={{ gridColumn: w + 1, gridRow: d + 1 }} aria-hidden="true" />))}
+                ) : <i key={`empty-${i}`} />)}
               </div>
             </div>
             <div className="heatmap-foot">
-              <span className="heatmap-readout" aria-live="polite">
-                {active ? `${formatDate(active.date)}：${active.count} 筆` : '滑過或點選格子看當天數量'}
+              <span className="heatmap-readout" aria-hidden="true">
+                {active ? describe(active) : '滑過格子，或點一下熱力圖後用方向鍵查看當天數量'}
               </span>
+              <span className="visually-hidden" aria-live="polite">{keyboardText}</span>
               <span className="heatmap-legend" aria-hidden="true">
                 少{[0, 1, 2, 3, 4].map(level => <i key={level} className={`heat-${level}`} />)}多
               </span>
@@ -131,7 +153,9 @@ export default function OutputStats() {
               {categories.map(([name, count]) => (
                 <li key={name}>
                   <span className="category-name">{name}</span>
-                  <span className="category-bar" aria-hidden="true"><i style={{ width: `${(count / maxCategory) * 100}%` }} /></span>
+                  <svg className="category-bar" aria-hidden="true" focusable="false" width="100%" height="12">
+                    <rect width={`${Math.max((count / maxCategory) * 100, 0.5)}%`} height="12" rx="3" />
+                  </svg>
                   <span className="category-count">{count}</span>
                 </li>
               ))}

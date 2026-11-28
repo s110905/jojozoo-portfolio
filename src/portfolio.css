@@ -77,6 +77,15 @@
 .advertising-metrics dd { margin: 6px 0 0; font-size: clamp(27px, 3vw, 38px); font-weight: 700; line-height: 1.25; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .advertising-metrics dd span { font-size: 14px; font-weight: 400; letter-spacing: 0; }
 .advertising-note { color: var(--portfolio-muted); font-size: 12px; line-height: 1.8; }
+.website-case { display: grid; grid-template-columns: 1.15fr 1fr; gap: 44px; align-items: center; padding: 36px; margin-bottom: 36px; border: 1px solid var(--portfolio-line); border-radius: 8px; background: #fff; }
+.website-media, .website-copy { min-width: 0; }
+.website-media video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; background: #1d3b2f; object-fit: cover; }
+.website-copy h3 { margin-top: 10px; font-size: clamp(26px, 2.7vw, 36px); line-height: 1.4; letter-spacing: -.04em; }
+.website-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 22px 0 12px; }
+.website-stats > div { display: flex; flex-direction: column-reverse; }
+.website-stats dd { margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 700; line-height: 1.25; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.website-stats dd span { font-size: 14px; font-weight: 400; letter-spacing: 0; }
+.website-stats dt { margin-top: 4px; color: var(--portfolio-muted); font-size: 12px; line-height: 1.6; }
 .advertising-measure { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 20px 32px; align-items: center; padding: 22px 26px; border: 1px solid var(--portfolio-line); border-radius: 8px; background: #fff; }
 .advertising-measure-copy { min-width: 0; }
 .advertising-measure h4 { margin: 4px 0 0; font-size: 19px; font-weight: 700; line-height: 1.5; letter-spacing: -.02em; }
@@ -218,6 +227,9 @@
   .advertising-measure { grid-template-columns: 1fr; gap: 18px; padding: 20px 18px; }
   .advertising-measure h4 { font-size: 17px; }
   .advertising-measure > .portfolio-button { justify-self: stretch; }
+  .website-case { grid-template-columns: 1fr; gap: 24px; padding: 20px 18px; margin-bottom: 30px; }
+  .website-copy h3 { font-size: 28px; }
+  .website-stats { gap: 12px; }
   .selected-exhibits { grid-template-columns: 1fr; gap: 28px; }
   .exhibit-main { grid-row: auto; }
   .camp-exhibit { min-height: 0; aspect-ratio: 1.4; padding: 26px 18px; }

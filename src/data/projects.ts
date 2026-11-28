@@ -87,6 +87,21 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: '21-homepage-hero-video',
+    title: '官網首頁影片大圖改版',
+    category: 'marketing',
+    status: '已上線',
+    proof: '影片大圖上線後手機慢速 4G LCP 約 2.4 秒',
+    problem: '官網首頁第一屏只有一張空拍圖，看不出鳥園特色；換成影片又怕拖慢載入，或讓影片出狀況時首頁空著。',
+    solution: '以 AI 生成大嘴鳥飛入的短影片，桌機與手機各一支，播一次停在最後一格，標題與優惠卡等鳥停穩才淡入；影片晚於頁面載入，並為播放失敗、減少動態與省流量做保底。',
+    result: '2026 年 11 月上線。修正大圖滿版被 Chrome 排除在 LCP 外的問題後，手機慢速 4G 從 9.9 秒降到約 2.4 秒，桌機 0.57 秒，CLS 0。',
+    metrics: [
+      { value: '2.4 秒', label: '手機慢速 4G LCP' },
+      { value: '0.57 秒', label: '桌機 LCP' },
+      { value: '0', label: 'CLS' },
+    ],
+  },
+  {
     slug: '16-seo-analytics',
     title: '官網 SEO 與 GA4 成效分析',
     category: 'marketing',
@@ -278,8 +293,8 @@ export const projects: Project[] = [
 ]
 
 // 首頁完整案例庫上方那條產品縮圖的順序。14 個有示範影片的案例，縮圖由 scripts/build-thumbs.mjs
-// 從海報圖壓出來（06 與 11 沒錄，不在此列）；19、20 沒有影片，縮圖是手動從截圖裁的
-// （19 取本機 3D 園區畫面，20 取已打碼的 card.png），重錄影片時不會被覆蓋。
+// 從海報圖壓出來（06 與 11 沒錄，不在此列；21 也有影片，同樣由海報圖壓出）。19、20 沒有影片，
+// 縮圖是手動從截圖裁的（19 取本機 3D 園區畫面，20 取已打碼的 card.png），重跑 build-thumbs 不會覆蓋。
 // 排序是刻意的：先放畫面最完整、最能代表「產品」的幾個，再帶到活動與自動化。
 export const stripSlugs = [
   '01-summer-camp',
@@ -296,6 +311,7 @@ export const stripSlugs = [
   '07-kuangsan-collaboration',
   '15-meta-ads-warroom',
   '20-campaign-measurement',
+  '21-homepage-hero-video',
   '16-seo-analytics',
   '08-pos-autoclicker',
 ]

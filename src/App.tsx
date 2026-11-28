@@ -10,6 +10,8 @@ const huntImage = '/videos/行銷活動/14-anniversary-find-four.jpg'
 const adsImage = '/videos/行銷活動/15-meta-ads-warroom.jpg'
 const measureImage = '/images/cases/20-campaign-measurement/card.webp'
 const seoImage = '/images/cases/16-seo-analytics/card.webp'
+// 官網首頁改版的示範影片與 21 號案例頁共用同一支，海報是最後一格（標題已進場）。
+const heroVideoBase = '/videos/%E8%A1%8C%E9%8A%B7%E6%B4%BB%E5%8B%95/21-homepage-hero-video'
 const caseUrl = (slug: string) => `/case/${slug}/`
 const contactHref = 'mailto:s110905toyo@gmail.com?subject=%E4%BD%9C%E5%93%81%E9%9B%86%E5%90%88%E4%BD%9C%E8%AB%AE%E8%A9%A2'
 
@@ -192,6 +194,48 @@ function AdvertisingCase() {
   )
 }
 
+// 影片只在捲到附近時才載入並播放，離開畫面就暫停，不影響首屏載入。
+// 減少動態效果的使用者只看到海報，可自行按播放。
+function WebsiteCase() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || !('IntersectionObserver' in window)) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {})
+      else video.pause()
+    }, { threshold: 0.4 })
+    observer.observe(video)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <section className="website-case" aria-labelledby="website-case-title">
+      <div className="website-media">
+        <video ref={videoRef} muted playsInline loop controls preload="none" poster={`${heroVideoBase}.jpg`} width="1280" height="720" aria-label="九九峰官網首頁載入畫面：大嘴鳥飛入停穩後標題進場">
+          <source src={`${heroVideoBase}.webm`} type="video/webm" />
+          <source src={`${heroVideoBase}.mp4`} type="video/mp4" />
+        </video>
+      </div>
+      <div className="website-copy">
+        <p className="advertising-eyebrow">官網改版實績 · 2026 年 11 月</p>
+        <h3 id="website-case-title">官網首頁影片大圖</h3>
+        <p className="advertising-description">把九九峰動物樂園官網首頁的空拍圖換成大嘴鳥飛入的短影片，等鳥停穩，標題與優惠卡才淡入。換成影片的同時把載入速度壓下來，影片出狀況時文字照樣出現。</p>
+        <dl className="website-stats">
+          <div><dt>手機慢速 4G LCP</dt><dd>2.4 <span>秒</span></dd></div>
+          <div><dt>桌機 LCP</dt><dd>0.57 <span>秒</span></dd></div>
+          <div><dt>版面位移 CLS</dt><dd>0</dd></div>
+        </dl>
+        <p className="advertising-note">改版當天以未登入、停用快取的 Chrome 實測；手機慢速 4G 修正前為 9.9 秒。畫面中的大嘴鳥為 AI 生成。</p>
+        <div className="advertising-actions">
+          <a className="portfolio-button" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'featured_card')}>看改版怎麼做 <ArrowRight size={18} aria-hidden="true" /></a>
+          <a className="advertising-contact" href="https://www.jojozoopark.com/" target="_blank" rel="noopener">看正式網站 <ArrowUpRight size={18} aria-hidden="true" /></a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function ProjectIndex() {
   const [filter, setFilter] = useState<ProjectFilter>('all')
   const visibleProjects = filter === 'all' ? projects : projects.filter(project => project.category === filter)
@@ -260,6 +304,7 @@ export default function App() {
         <section className="portfolio-work page-width" id="work" aria-labelledby="work-title">
           <h2 id="work-title">做過的事，<br className="mobile-break" />比頭銜更有說服力。</h2>
           <AdvertisingCase />
+          <WebsiteCase />
           <SelectedWork />
           <ProductStrip />
           <ProjectIndex />

@@ -22,6 +22,7 @@ export const VIDEO_CATEGORY = {
   '14-anniversary-find-four': '行銷活動',
   '15-meta-ads-warroom': '行銷活動',
   '16-seo-analytics': '行銷活動',
+  '21-homepage-hero-video': '行銷活動',
 
   '06-erp-automation-spider': '自動化與AI',
   '08-pos-autoclicker': '自動化與AI',

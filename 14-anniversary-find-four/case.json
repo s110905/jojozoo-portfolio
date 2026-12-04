@@ -1,0 +1,18 @@
+{
+  "summary": "園區尋寶活動免登入就能參加：50 組唯一 QR 由後端去重計點，換手機可用恢復編號找回進度，兌獎只能由現場工作人員核銷。",
+  "metrics": [
+    { "id": "rewards", "value": "4,190 次", "label": "領獎紀錄", "note": "活動可重玩，不等於不重複參加人數", "kind": "measured", "period": "2026 年 9 月 1–30 日", "source": "14-anniversary-find-four/README.md 活動成果與下一檔改善" },
+    { "id": "surveys", "value": "2,416 份", "label": "體驗問卷", "note": "偏向已達活動門檻的參加者", "kind": "measured", "period": "2026 年 9 月活動", "source": "14-anniversary-find-four/README.md 活動成果與下一檔改善" },
+    { "id": "explore-more", "value": "87.0%", "label": "填答者表示逛到更多園區", "note": "填答者回饋，不推估為全體遊客", "kind": "measured", "period": "2026 年 9 月活動", "source": "14-anniversary-find-four/README.md 活動成果與下一檔改善；src/data/projects.ts" }
+  ],
+  "stage": "2026 年 9 月活動已結案；25.1% 填答者反映 QR 操作不順，已列為下一檔改善依據，尚未修復。",
+  "role": "活動流程拆解、QR 與計點規則設計、前後台開發、現場操作手冊與活動日支援；AI 用來加速實作與逐項驗證。",
+  "beforeAfter": [
+    { "label": "重複計點", "before": "同一個 QR 重掃會讓累積數失真", "after": "後端在同一筆交易內去重，重掃只提示、不重複計算" },
+    { "label": "進度保存", "before": "進度綁在同一台手機，清 Cookie 就沒了", "after": "建立進度時給 10 碼恢復編號，換裝置可找回" },
+    { "label": "兌獎", "before": "兌獎需可控，同一份進度不能重複領", "after": "只有工作人員流程能核銷，已核銷狀態不可再用" },
+    { "label": "活動覆盤", "before": "不知道參加者從哪裡得知活動", "after": "進場先選活動來源，留下歸因資料" }
+  ],
+  "keep": ["活動成果與下一檔改善", "核心功能", "技術亮點", "驗證證據", "技術棧"],
+  "collapse": ["核心功能", "技術亮點", "驗證證據", "技術棧"]
+}

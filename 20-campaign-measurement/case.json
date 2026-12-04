@@ -1,0 +1,17 @@
+{
+  "summary": "售票平台不回傳訂單，廣告後台只看得到點擊與進站。改在活動流程裡補量測點：免登記的活動用現場來源問答，要登記的活動讓來源參數寫進邀請券，一路追到現場報到。",
+  "metrics": [
+    { "id": "reg-ads-share", "value": "33.3%", "label": "萬聖活動登記來自 FB／IG 廣告入口", "note": "占全部登記組次，13.7% 的登記沒有帶到來源", "kind": "measured", "period": "2026 年 10 月萬聖活動", "source": "20-campaign-measurement/README.md 做法二「登記來源組成」；src/App.tsx 廣告區塊" },
+    { "id": "onsite-ads-share", "value": "22.7%", "label": "周年慶現場自陳來自 FB／IG 廣告", "note": "遊客自己回答，沒有對照組，不等於廣告帶來的增量", "kind": "measured", "period": "2026 年 9 月 12–13 日", "source": "20-campaign-measurement/README.md 做法一（FB 19.3% 加 IG 3.4%）；src/App.tsx 廣告區塊" },
+    { "id": "answer-rate", "value": "72.6%", "label": "現場來源問答回答率", "kind": "measured", "period": "2026 年 9 月 12–13 日", "source": "20-campaign-measurement/README.md 做法一；src/data/projects.ts" }
+  ],
+  "role": "量測定義、活動流程中的埋點設計、登記到報到的資料串接與戰情室彙總；AI 用來加速實作、寫口徑測試與核對彙總結果。",
+  "beforeAfter": [
+    { "label": "來源", "before": "只知道多少人點了廣告、進了站，不知道現場的人從哪裡來", "after": "免登記活動在集點前先問來源；要登記的活動由連結參數自動寫進邀請券" },
+    { "label": "登記與到場", "before": "進站的人有沒有真的來園區沒有資料", "after": "登記時記預計人數，報到時由工作人員核實實際人數，兩者分開存放" },
+    { "label": "檢討時機", "before": "檔期結束後只能拿點擊成本當成效", "after": "戰情室每小時彙總，廣告花費、進站與登記並排，檔期中就能看哪個入口在帶登記" },
+    { "label": "口徑", "before": "測試資料與讀取失敗容易讓數字失真", "after": "測試券排除並顯示張數，抓不到資料顯示未知而不是零，組次與帳號各算各的" }
+  ],
+  "keep": ["兩種做法怎麼選", "限制", "技術與協作"],
+  "collapse": ["技術與協作"]
+}

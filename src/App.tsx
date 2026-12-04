@@ -162,11 +162,11 @@ function Hero() {
         </div>
         <div className="project-composition" aria-label="官網首頁影片大圖的桌機與手機實際畫面">
           <a className="desktop-mockup" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'hero_mockup')} aria-label="查看官網首頁影片大圖改版案例">
-            <div className="device-toolbar" aria-hidden="true"><i /><i /><i /><span>官網首頁改版</span></div>
-            <HeroVideo src={heroVideoBase} firstFrame={heroFirstFrame} endFrame={heroEndFrame} width={1280} height={720} label="官網首頁影片大圖桌機版：大嘴鳥飛入停穩後標題進場（網站資訊已打馬賽克）" />
+            <div className="device-toolbar" aria-hidden="true"><i /><i /><i /><span>jojozoopark.com</span></div>
+            <HeroVideo src={heroVideoBase} firstFrame={heroFirstFrame} endFrame={heroEndFrame} width={1280} height={720} label="官網首頁影片大圖桌機版：大嘴鳥飛入停穩後標題進場" />
           </a>
           <a className="phone-mockup" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'hero_mockup')} aria-label="查看官網首頁影片大圖改版案例（手機版）">
-            <HeroVideo src={`${heroVideoBase}-mobile`} firstFrame={heroMobileFirstFrame} endFrame={heroMobileEndFrame} width={390} height={844} label="官網首頁影片大圖手機版（網站資訊已打馬賽克）" />
+            <HeroVideo src={`${heroVideoBase}-mobile`} firstFrame={heroMobileFirstFrame} endFrame={heroMobileEndFrame} width={390} height={844} label="官網首頁影片大圖手機版：大嘴鳥飛入停穩後標題進場" />
           </a>
         </div>
       </div>
@@ -254,7 +254,7 @@ function WebsiteCase() {
   return (
     <section className="website-case" aria-labelledby="website-case-title">
       <div className="website-media">
-        <video ref={videoRef} muted playsInline loop controls preload="none" poster={`${heroVideoBase}.jpg`} width="1280" height="720" aria-label="官網首頁載入畫面：大嘴鳥飛入停穩後標題進場（網站資訊已打馬賽克）">
+        <video ref={videoRef} muted playsInline loop controls preload="none" poster={`${heroVideoBase}.jpg`} width="1280" height="720" aria-label="官網首頁載入畫面：大嘴鳥飛入停穩後標題進場">
           <source src={`${heroVideoBase}.webm`} type="video/webm" />
           <source src={`${heroVideoBase}.mp4`} type="video/mp4" />
         </video>
@@ -262,15 +262,16 @@ function WebsiteCase() {
       <div className="website-copy">
         <p className="advertising-eyebrow">官網改版實績 · 2026 年 11 月</p>
         <h3 id="website-case-title">官網首頁影片大圖</h3>
-        <p className="advertising-description">把休閒園區官網首頁的空拍圖換成大嘴鳥飛入的短影片，等鳥停穩，標題與優惠卡才淡入。換成影片的同時把載入速度壓下來，影片出狀況時文字照樣出現。</p>
+        <p className="advertising-description">把九九峰動物樂園官網首頁的空拍圖換成大嘴鳥飛入的短影片，等鳥停穩，標題與優惠卡才淡入。換成影片的同時把載入速度壓下來，影片出狀況時文字照樣出現。</p>
         <dl className="website-stats">
           <div><dt>手機慢速 4G LCP</dt><dd>2.4 <span>秒</span></dd></div>
           <div><dt>桌機 LCP</dt><dd>0.57 <span>秒</span></dd></div>
           <div><dt>版面位移 CLS</dt><dd>0</dd></div>
         </dl>
-        <p className="advertising-note">改版當天以未登入、停用快取的 Chrome 實測；手機慢速 4G 修正前為 9.9 秒。畫面中的大嘴鳥為 AI 生成，網站資訊已打馬賽克。</p>
+        <p className="advertising-note">改版當天以未登入、停用快取的 Chrome 實測；手機慢速 4G 修正前為 9.9 秒。畫面中的大嘴鳥為 AI 生成。</p>
         <div className="advertising-actions">
           <a className="portfolio-button" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'featured_card')}>看改版怎麼做 <ArrowRight size={18} aria-hidden="true" /></a>
+          <a className="advertising-contact" href="https://www.jojozoopark.com/" target="_blank" rel="noopener">看正式網站 <ArrowUpRight size={18} aria-hidden="true" /></a>
         </div>
       </div>
     </section>

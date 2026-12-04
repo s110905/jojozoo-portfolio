@@ -1,13 +1,13 @@
 // 把 Google 評論回覆系統的實際 AI 輸出做成一段可錄影的「審核表」畫面。
 //
-// 用途是 13-customer-service-automation：它的操作台是 Google Sheet，裡面是正式評論與
-// 帳號權限，不能直接開來錄。所以拿專案自己留下的 AI 輸出原文
-// （99cutezoo-cs/samples/review-ai-results.json，2026 年 9 月驗收樣本）來排版；
-// 評論、分類、風險等級、自動回覆判定與草稿都是原文，只有表格外觀是重現的。
+// 用途是 13-customer-service-automation：它的操作台是 Google Sheet「九九峰 Google 評論客服中控表」，
+// 裡面是正式評論與評論者姓名，不能直接開來錄。版面照實際表格（2026-12 截圖對照）重現：
+// A–N 欄的順序與欄名、淡藍標題列、兩個中文對照欄的淡綠底、risk_level／status 的下拉晶片顏色。
+// 內容用專案自己留下的 AI 輸出原文（99cutezoo-cs/samples/review-ai-results.json，
+// 2026 年 9 月驗收樣本）。
 //
-// 去敏：來源資料本來就不含評論者姓名；Critical／High 的評論內容與草稿不顯示，
-// 只顯示星等、分類與「安全檢查阻擋」。狀態欄由待審核變成已回覆是流程示意，
-// 這批樣本沒有公開發布，頁尾會寫明。
+// 去敏：評論者姓名一律顯示「不公開」，review_id 只留前綴；重大風險評論的內容與草稿不顯示。
+// 狀態從產生中、待審核、核准送出到已回覆是流程示意，這批樣本沒有公開發布，頁尾寫明。
 //
 // 動畫全用 CSS，頁面裡沒有 JS，錄影時節奏固定。
 
@@ -23,46 +23,72 @@ export function originalText(text) {
   return kept.replace(EMOJI, '').trim()
 }
 
-const STARS = (n) => '★'.repeat(n) + '<span class="off">' + '★'.repeat(5 - n) + '</span>'
+const RISK = { Low: ['低風險', 'g'], Medium: ['中風險', 'y'], High: ['高風險', 'r'], Critical: ['重大風險', 'rr'] }
+const STATUS = { 產生中: 'n', 待審核: 'y', 核准送出: 'b', 已回覆: 'g', 未通過檢查: 'r', 人工優先: 'r' }
 
-export function renderReviewSheetPage({ title, sheetName, rows, footnote }) {
-  // 時間軸（秒）：逐列收進表格 → 草稿與風險浮現 → 前兩列核准並發布 → 高風險列被擋下
-  const rowAt = (i) => 0.8 + i * 0.7
-  const draftAt = (i) => 2.6 + i * 0.6
-  const approveAt = [7.2, 8.4]
-  const publishAt = [9.8, 10.6]
-  const blockAt = 12.2
+const chip = (label, tone, style = '') => `<span class="chip c-${tone}"${style ? ` style="${style}"` : ''}>${esc(label)}<i>▾</i></span>`
+
+/**
+ * rows: { time, rating, text, risk, draft, finalReply?, approve?: 'publish'|'blocked' }
+ * 時間軸（秒）：逐列進表（產生中）→ 草稿與風險浮現（待審核）→ 改寫 final_reply →
+ * 核准送出 → 已回覆／未通過檢查。
+ */
+export function renderReviewSheetPage({ title, sheetName, rows, repliedAt, footnote }) {
+  const rowAt = (i) => 0.6 + i * 0.45
+  const draftAt = (i) => 2.4 + i * 0.5
+  const typeAt = 5.8
+  const approveAt = 8.6
+  const doneAt = 10.6
+
+  const letters = 'ABCDEFGHIJKLMN'.split('')
+  const heads = ['review_time', 'reviewer_name', 'rating', 'review_text', 'review_text_zh', 'risk_level', 'ai_reply_draft', 'final_reply', 'reply_zh', 'status', 'human_note', 'replied_at', 'review_id', 'review_url']
 
   const body = rows.map((r, i) => {
-    const blocked = r.risk === 'Critical' || r.risk === 'High'
-    const approve = approveAt[i]
-    const status = blocked
-      ? `<span class="st st-human">人工優先</span><span class="st st-block" style="animation-delay:${blockAt}s">安全檢查阻擋，不發布</span>`
-      : approve !== undefined
-        ? `<span class="st st-wait swap-out" style="--t:${approve}s">待審核</span><span class="st st-ok swap-in swap-out" style="--t:${approve}s;--t2:${publishAt[i]}s">核准送出</span><span class="st st-done swap-in" style="--t:${publishAt[i]}s">已回覆</span>`
-        : '<span class="st st-wait">待審核</span>'
-    const replied = approve !== undefined
-      ? `<span class="swap-in" style="--t:${publishAt[i]}s">已回寫</span>`
-      : ''
-    const review = blocked ? '<span class="hidden-text">內容涉及高風險情境，不公開</span>' : esc(r.text)
-    const draft = blocked ? '<span class="hidden-text">草稿不公開</span>' : esc(r.draft)
-    return `<tr class="row${approve !== undefined ? ' focus' : ''}${blocked ? ' blocked' : ''}" style="--r:${rowAt(i)}s;--hl:${approve ?? 99}s;--bl:${blocked ? blockAt : 99}s">
-  <td class="num">${i + 2}</td>
-  <td class="stars">${STARS(r.rating)}</td>
-  <td class="text">${review}</td>
-  <td>${esc(r.category)}</td>
-  <td class="fade" style="animation-delay:${draftAt(i)}s"><span class="risk risk-${r.risk.toLowerCase()}">${esc(r.risk)}</span></td>
-  <td class="fade" style="animation-delay:${draftAt(i)}s">${r.auto ? '<span class="auto yes">可</span>' : '<span class="auto no">否</span>'}</td>
-  <td class="draft"><span class="typing" style="--a:${rowAt(i) + 0.2}s;--d:${draftAt(i)}s">AI 產生中…</span><span class="fade" style="animation-delay:${draftAt(i)}s">${draft}</span></td>
-  <td class="status">${status}</td>
-  <td class="replied">${replied}</td>
+    const hidden = r.risk === 'Critical' || r.risk === 'High'
+    const [riskLabel, riskTone] = RISK[r.risk]
+    const text = hidden ? '<span class="hid">內容涉及高風險情境，不公開</span>' : esc(r.text)
+    const draft = hidden ? '<span class="hid">草稿不公開</span>' : esc(r.draft)
+    const fade = (t, html) => `<span class="in" style="--t:${t}s">${html}</span>`
+    const swap = (from, to, html) => `<span class="sw" style="--t:${from}s;--t2:${to ?? 99}s">${html}</span>`
+
+    let status = swap(rowAt(i), draftAt(i), chip('產生中', STATUS.產生中))
+    let note = ''
+    let replied = ''
+    if (!r.approve) status += swap(draftAt(i), null, chip('待審核', STATUS.待審核))
+    else {
+      status += swap(draftAt(i), approveAt, chip('待審核', STATUS.待審核))
+      status += swap(approveAt, doneAt, chip('核准送出', STATUS.核准送出))
+      if (r.approve === 'publish') {
+        status += swap(doneAt, null, chip('已回覆', STATUS.已回覆))
+        replied = fade(doneAt, esc(repliedAt))
+      } else {
+        status += swap(doneAt, null, chip('未通過檢查', STATUS.未通過檢查))
+        note = fade(doneAt, '<span class="err">重大風險，不自動發布</span>')
+      }
+    }
+    const finalReply = r.finalReply ? `<span class="typed" style="--t:${typeAt}s">${esc(r.finalReply)}</span>` : ''
+    const flash = r.approve ? ` flash-${r.approve}` : ''
+
+    return `<tr class="row${flash}" style="--r:${rowAt(i)}s;--a:${approveAt}s;--d:${doneAt}s">
+  <td class="rn">${i + 2}</td>
+  <td class="bot">${esc(r.time)}</td>
+  <td class="bot"><span class="hid">不公開</span></td>
+  <td class="num">${r.rating}</td>
+  <td>${text}</td>
+  <td class="zh">${text}</td>
+  <td class="bot">${fade(draftAt(i), chip(riskLabel, riskTone))}</td>
+  <td>${fade(draftAt(i), draft)}</td>
+  <td class="narrow">${finalReply}</td>
+  <td class="zh">${fade(draftAt(i), r.finalReply ? `<span class="sw" style="--t:${draftAt(i)}s;--t2:${typeAt + 2.2}s">${draft}</span><span class="in" style="--t:${typeAt + 2.2}s">${esc(r.finalReply)}</span>` : draft)}</td>
+  <td class="bot st">${status}</td>
+  <td class="narrow">${note}</td>
+  <td class="bot">${replied}</td>
+  <td class="id">AbFvO…</td>
+  <td class="bot"><span class="link">開啟評論</span></td>
 </tr>`
   }).join('\n')
 
-  const steps = [
-    ['收錄新評論', 0.8], ['AI 草稿與風險分級', 2.6], ['人工核准', 7.2], ['每小時發布並回寫', 9.8], ['高風險擋下', 12.2],
-  ]
-  const stepHtml = steps.map(([label, t], i) => `<li style="--t:${t}s"><b>${i + 1}</b>${esc(label)}</li>`).join('')
+  const menu = ['檔案', '編輯', '查看', '插入', '格式', '資料', '工具', '擴充功能', '說明', '客服審核'].map((m) => `<span>${m}</span>`).join('')
 
   return `<!doctype html>
 <html lang="zh-Hant">
@@ -71,79 +97,73 @@ export function renderReviewSheetPage({ title, sheetName, rows, footnote }) {
 <title>${esc(title)}</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f8fafd; color: #1f1f1f; font: 14px/1.55 "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif; }
-  .top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 18px; background: #fff; border-bottom: 1px solid #e3e6ea; }
-  .logo { width: 26px; height: 34px; border-radius: 3px; background: #1e8e3e; position: relative; }
-  .logo::after { content: ''; position: absolute; inset: 11px 6px 7px; border: 2px solid #fff; border-radius: 1px; }
-  .top h1 { margin: 0; font-size: 17px; font-weight: 500; }
-  .top small { color: #5f6368; font-size: 12px; }
-  .top .mock { margin-left: auto; padding: 4px 10px; border-radius: 12px; background: #e6f4ea; color: #137333; font-size: 12px; }
-  .bar { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; background: #fff; border-bottom: 1px solid #e3e6ea; color: #5f6368; font-size: 12px; }
-  .bar i { font-style: italic; font-family: serif; }
-  .steps { display: flex; gap: 8px; margin: 0; padding: 10px 14px; list-style: none; background: #fff; border-bottom: 1px solid #e3e6ea; }
-  .steps li { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 14px; background: #f1f3f4; color: #80868b; font-size: 12px; animation: step .4s var(--t) both; }
-  .steps b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #dadce0; color: #fff; font-size: 11px; }
-  @keyframes step { to { background: #e8f0fe; color: #174ea6; } }
-  .steps li b { animation: stepb .4s var(--t) both; }
-  @keyframes stepb { to { background: #1a73e8; } }
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; }
-  th, td { border: 1px solid #e2e3e3; padding: 11px 10px; vertical-align: top; text-align: left; }
-  thead th { background: #f8f9fa; color: #444; font-weight: 600; font-size: 12px; }
-  thead tr.letters th { padding: 2px; color: #80868b; font-weight: 400; text-align: center; font-size: 11px; }
-  .num { width: 34px; color: #80868b; background: #f8f9fa; text-align: center; font-size: 11px; }
-  .stars { color: #f9ab00; letter-spacing: -1px; white-space: nowrap; }
-  .stars .off { color: #dadce0; }
-  .text, .draft { font-size: 14.5px; line-height: 1.6; }
-  .row { opacity: 0; animation: rowIn .5s var(--r) both; }
-  @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .row.focus { animation: rowIn .5s var(--r) both, hl 1.2s var(--hl) both; }
-  @keyframes hl { 0% { background: #fff; } 30% { background: #e8f0fe; } 100% { background: #f6f9fe; } }
-  .row.blocked { animation: rowIn .5s var(--r) both, bl 1s var(--bl) both; }
-  @keyframes bl { 0% { background: #fff; } 40% { background: #fce8e6; } 100% { background: #fdf3f2; } }
-  .fade { opacity: 0; animation: fadeIn .5s both; }
-  td.fade { animation-name: fadeIn; }
-  .draft .fade { display: block; }
-  @keyframes fadeIn { to { opacity: 1; } }
-  .draft { position: relative; }
-  .typing { position: absolute; left: 10px; top: 11px; color: #1a73e8; opacity: 0; animation: fadeIn .3s var(--a) both, fadeOut .2s var(--d) forwards; }
-  .risk { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 600; }
-  .risk-low { background: #e6f4ea; color: #137333; }
-  .risk-medium { background: #fef7e0; color: #b06000; }
-  .risk-high { background: #feefe3; color: #c5221f; }
-  .risk-critical { background: #fce8e6; color: #a50e0e; }
-  .auto { font-weight: 600; }
-  .auto.yes { color: #137333; } .auto.no { color: #80868b; }
-  .status { position: relative; }
-  .st { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; white-space: nowrap; }
-  .st-wait { background: #f1f3f4; color: #3c4043; }
-  .st-ok { background: #e8f0fe; color: #174ea6; }
-  .st-done { background: #e6f4ea; color: #137333; font-weight: 600; }
-  .st-human { background: #fce8e6; color: #a50e0e; }
-  .st-block { display: block; margin-top: 4px; width: fit-content; background: #a50e0e; color: #fff; opacity: 0; animation: fadeIn .4s both; }
-  .swap-in { position: absolute; left: 10px; top: 11px; opacity: 0; animation: fadeIn .35s var(--t) forwards; }
-  .swap-out { animation: fadeOut .2s var(--t2, var(--t)) forwards; }
-  .swap-in.swap-out { animation: fadeIn .35s var(--t) forwards, fadeOut .2s var(--t2) forwards; }
-  .replied .swap-in { position: static; display: block; color: #137333; font-size: 12px; }
-  @keyframes fadeOut { to { opacity: 0; } }
-  .hidden-text { color: #a50e0e; font-style: italic; }
-  footer { padding: 10px 16px; color: #5f6368; font-size: 11.5px; }
+  html { zoom: .889; }
+  body { margin: 0; width: 1440px; height: 810px; overflow: hidden; background: #f9fbfd; color: #1f1f1f; font: 12px/1.45 Arial, "Microsoft JhengHei", sans-serif; }
+  .top { display: flex; align-items: center; gap: 12px; height: 62px; padding: 6px 16px 0; }
+  .logo { width: 28px; height: 36px; border-radius: 4px; background: #188038; position: relative; }
+  .logo::after { content: ''; position: absolute; inset: 12px 6px 7px; border: 2px solid #fff; }
+  .top h1 { margin: 0; font: 400 18px/1.3 Arial, "Microsoft JhengHei", sans-serif; }
+  .menu { display: flex; gap: 14px; margin-top: 2px; font-size: 13px; color: #444746; }
+  .share { margin-left: auto; padding: 8px 18px; border-radius: 18px; background: #c2e7ff; font-size: 14px; }
+  .tools { height: 40px; margin: 4px 10px 6px; border-radius: 20px; background: #edf2fa; display: flex; align-items: center; gap: 18px; padding: 0 18px; color: #444746; font-size: 13px; }
+  .fx { display: flex; align-items: center; gap: 12px; height: 26px; padding: 0 12px; border-top: 1px solid #e1e3e1; color: #444746; }
+  .fx b { width: 70px; font-weight: 400; } .fx i { font-family: serif; color: #80868b; }
+  table { border-collapse: collapse; table-layout: fixed; width: 1440px; background: #fff; }
+  th, td { border: 1px solid #e1e3e1; padding: 3px 4px; vertical-align: top; overflow: hidden; }
+  thead .lt th { height: 20px; padding: 0; background: #f8f9fa; color: #444746; font-weight: 400; text-align: center; font-size: 11px; }
+  thead .hd th { background: #c9daf8; text-align: left; font-weight: 700; white-space: nowrap; }
+  .rn { background: #f8f9fa; color: #444746; text-align: center; vertical-align: middle; font-size: 11px; }
+  td { height: 74px; }
+  td.bot { vertical-align: bottom; white-space: nowrap; }
+  td.num { text-align: right; }
+  td.zh { background: #eef6ee; }
+  td.id { color: #444746; font-size: 11px; }
+  .hid { color: #80868b; font-style: italic; }
+  .link { color: #1155cc; text-decoration: underline; }
+  .err { color: #c5221f; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 6px 1px 9px; border-radius: 10px; font-size: 11.5px; white-space: nowrap; }
+  .chip i { font-style: normal; font-size: 9px; opacity: .7; }
+  .c-g { background: #d4edbc; color: #11734b; } .c-y { background: #ffe5a0; color: #473821; }
+  .c-r { background: #ffcfc9; color: #b10202; } .c-rr { background: #b10202; color: #fff; }
+  .c-b { background: #bfe1f6; color: #0a53a8; } .c-n { background: #e6e6e6; color: #3d3d3d; }
+  .row { opacity: 0; animation: rowIn .45s var(--r) forwards; }
+  @keyframes rowIn { from { opacity: 0; } to { opacity: 1; } }
+  .flash-publish { animation: rowIn .45s var(--r) forwards, hlB 1.4s var(--a) both, hlG 1.4s var(--d) both; }
+  .flash-blocked { animation: rowIn .45s var(--r) forwards, hlB 1.4s var(--a) both, hlR 1.4s var(--d) both; }
+  @keyframes hlB { 0%, 100% { background: transparent; } 30% { background: #e8f0fe; } }
+  @keyframes hlG { 0%, 100% { background: transparent; } 30% { background: #e6f4ea; } }
+  @keyframes hlR { 0% { background: transparent; } 30% { background: #fce8e6; } 100% { background: #fdf1f0; } }
+  .in { opacity: 0; animation: show .35s var(--t) forwards; }
+  .st { position: relative; }
+  .st .sw { position: absolute; left: 4px; bottom: 3px; }
+  .sw { opacity: 0; animation: show .3s var(--t) forwards, hide .15s var(--t2) forwards; }
+  td.zh > .in > .sw { position: static; }
+  td.zh > .in { display: grid; } td.zh > .in > span { grid-area: 1 / 1; }
+  @keyframes show { to { opacity: 1; } }
+  @keyframes hide { to { opacity: 0; } }
+  .typed { display: block; clip-path: inset(0 100% 0 0); animation: type 2s steps(24) var(--t) forwards; }
+  @keyframes type { to { clip-path: inset(0 0 0 0); } }
+  .tabs { position: absolute; left: 0; right: 0; top: 742px; height: 40px; display: flex; align-items: center; gap: 22px; padding: 0 18px; background: #f9fbfd; border-top: 1px solid #e1e3e1; color: #444746; font-size: 13px; }
+  .tabs .on { padding: 6px 14px; border-radius: 16px; background: #e1e9f7; color: #0b57d0; font-weight: 700; }
+  .note { position: absolute; left: 0; right: 0; top: 782px; height: 28px; padding: 6px 18px; background: #1f1f1f; color: #e8eaed; font-size: 12px; }
 </style>
 </head>
 <body>
-  <header class="top"><div class="logo"></div><div><h1>${esc(sheetName)}</h1><small>reviews 分頁</small></div><span class="mock">驗收樣本 · 實際 AI 輸出</span></header>
-  <div class="bar"><i>fx</i> 客服只在這張表上作業：檢查草稿、必要時改寫，再把 status 改成「核准送出」</div>
-  <ol class="steps">${stepHtml}</ol>
+  <header class="top"><div class="logo"></div><div><h1>${esc(sheetName)}</h1><div class="menu">${menu}</div></div><span class="share">共用</span></header>
+  <div class="tools"><span>選單</span><span>↶ ↷</span><span>100%</span><span>NT$ %</span><span>預設</span><span>10</span><span><b>B</b> <i>I</i></span></div>
+  <div class="fx"><b>A1</b><i>fx</i><span>review_time</span></div>
   <table>
-    <colgroup><col style="width:34px"><col style="width:78px"><col style="width:19%"><col style="width:92px"><col style="width:82px"><col style="width:58px"><col><col style="width:132px"><col style="width:84px"></colgroup>
+    <colgroup><col style="width:28px"><col style="width:84px"><col style="width:70px"><col style="width:40px"><col style="width:150px"><col style="width:150px"><col style="width:76px"><col style="width:184px"><col style="width:90px"><col style="width:184px"><col style="width:92px"><col style="width:84px"><col style="width:96px"><col style="width:56px"><col style="width:56px"></colgroup>
     <thead>
-      <tr class="letters"><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr>
-      <tr><th class="num">1</th><th>rating</th><th>review_text</th><th>category</th><th>risk_level</th><th>可自動</th><th>ai_reply_draft</th><th>status</th><th>replied_at</th></tr>
+      <tr class="lt"><th></th>${letters.map((l) => `<th>${l}</th>`).join('')}</tr>
+      <tr class="hd"><th class="rn">1</th>${heads.map((h) => `<th>${h}</th>`).join('')}</tr>
     </thead>
     <tbody>
 ${body}
     </tbody>
   </table>
-  <footer>${esc(footnote)}</footer>
+  <div class="tabs"><span>＋</span><span>☰</span><span class="on">reviews ▾</span><span>每月統計 ▾</span></div>
+  <div class="note">${esc(footnote)}</div>
 </body>
 </html>
 `

@@ -331,16 +331,19 @@ const DEMOS = {
     wait: 'domcontentloaded',
     beforeGoto: async () => {
       const all = JSON.parse(await readFile(join(PROJECTS, '99cutezoo-cs', 'samples', 'review-ai-results.json'), 'utf8'))
-      const rows = [82, 72, 48, 22, 17, 2].map((i) => {
-        const r = all[i]
-        return { rating: r.rating, text: originalText(r.review_text), category: r.category, risk: r.risk_level, auto: r.allow_auto_reply, draft: r.reply_draft }
-      })
+      // 依評論時間新到舊排，和實際表格一樣；前兩則好評與一則中風險負評走到已回覆，重大風險那則被擋下
+      const approve = { 82: 'publish', 72: 'publish', 22: 'publish', 2: 'blocked' }
+      const rows = [82, 72, 48, 22, 17, 2]
+        .map((i) => ({ i, r: all[i] }))
+        .sort((x, y) => y.r.review_time.localeCompare(x.r.review_time))
+        .map(({ i, r }) => ({ time: r.review_time.slice(0, 10), rating: r.rating, text: originalText(r.review_text), risk: r.risk_level, draft: r.reply_draft, approve: approve[i] }))
       await mkdir(RAW_DIR, { recursive: true })
       await writeFile(join(RAW_DIR, 'sheet-13-review.html'), renderReviewSheetPage({
         title: 'Google 評論 AI 回覆系統：審核表',
-        sheetName: 'Google 評論客服中控表',
+        sheetName: '九九峰 Google 評論客服中控表',
         rows,
-        footnote: '評論、分類、風險等級、可否自動與草稿為 2026 年 9 月驗收樣本的實際 AI 輸出，只重現表格外觀。來源資料不含評論者姓名；高風險評論內容不公開。狀態欄的變化是流程示意，這批樣本沒有公開發布。',
+        repliedAt: `${rows[0].time}T15:00`,
+        footnote: '評論、風險等級與 AI 草稿為 2026 年 9 月驗收樣本的實際輸出，版面照實際審核表重現；評論者姓名與重大風險評論內容不公開，狀態變化為流程示意。',
       }))
     },
     tour: async (page) => {

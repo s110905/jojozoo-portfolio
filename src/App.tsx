@@ -13,9 +13,6 @@ const heroMobileFirstFrame = '/images/cases/21-homepage-hero-video/hero-mobile-f
 const heroMobileEndFrame = '/images/cases/21-homepage-hero-video/hero-mobile-end.webp'
 // 三張精選大卡放廣告投放相關案例。戰情室與量測機制的畫面都是打碼後的實際截圖
 //（量測機制那張由 scripts/capture-warroom-masked.mjs 產生）。
-const adsImage = '/videos/行銷活動/15-meta-ads-warroom.jpg'
-const measureImage = '/images/cases/20-campaign-measurement/card.webp'
-const seoImage = '/images/cases/16-seo-analytics/card.webp'
 // 官網首頁改版的示範影片與 21 號案例頁共用同一支，海報是最後一格（標題已進場）。
 const heroVideoBase = '/videos/%E8%A1%8C%E9%8A%B7%E6%B4%BB%E5%8B%95/21-homepage-hero-video'
 const caseUrl = (slug: string) => `/case/${slug}/`
@@ -179,25 +176,6 @@ function Hero() {
   )
 }
 
-function SelectedWork() {
-  return (
-    <div className="selected-exhibits">
-      <a className="exhibit exhibit-main" href={caseUrl('15-meta-ads-warroom')} onClick={() => trackCaseClick('15-meta-ads-warroom', 'featured_card')}>
-        <div className="exhibit-image camp-exhibit"><img src={adsImage} alt="Meta 廣告戰情室畫面，金額已打碼" width="1280" height="720" loading="lazy" /></div>
-        <div className="exhibit-copy"><h3>Meta 廣告戰情室</h3><p>整月 7,451 次到站，每次 NT$2.52</p><ArrowUpRight aria-hidden="true" /></div>
-      </a>
-      <a className="exhibit exhibit-side" href={caseUrl('20-campaign-measurement')} onClick={() => trackCaseClick('20-campaign-measurement', 'featured_card')}>
-        <div className="exhibit-image review-exhibit measure-exhibit"><img src={measureImage} alt="活動登記依平台與來源拆解的報表，數字已打碼" width="1440" height="1156" loading="lazy" /></div>
-        <div className="exhibit-copy"><h3>活動成效量測機制</h3><p>登記自動帶入來源，33.3% 來自廣告入口</p><ArrowUpRight aria-hidden="true" /></div>
-      </a>
-      <a className="exhibit exhibit-side" href={caseUrl('16-seo-analytics')} onClick={() => trackCaseClick('16-seo-analytics', 'featured_card')}>
-        <div className="exhibit-image review-exhibit"><img src={seoImage} alt="官網流量管道分析報告畫面" width="1280" height="720" loading="lazy" /></div>
-        <div className="exhibit-copy"><h3>官網 SEO 與 GA4 成效分析</h3><p>分管道判讀流量，找出活動頁卡點</p><ArrowUpRight aria-hidden="true" /></div>
-      </a>
-    </div>
-  )
-}
-
 function AdvertisingCase() {
   return (
     <section className="advertising-case" aria-labelledby="advertising-case-title">
@@ -357,7 +335,6 @@ export default function App() {
           <h2 id="work-title">做過的事，<br className="mobile-break" />比頭銜更有說服力。</h2>
           <AdvertisingCase />
           <WebsiteCase />
-          <SelectedWork />
           <ProductStrip />
           <ProjectIndex />
         </section>

@@ -44,10 +44,10 @@ const trackContactClick = (entryPoint: ContactEntryPoint) => {
 }
 
 const steps = [
-  ['看見問題', '從現場觀察真實需求。'],
-  ['整理流程', '梳理角色、資料與例外情境。'],
-  ['協作建置', '與 AI 一起動手實作。'],
-  ['持續驗證', '根據回饋持續優化。'],
+  ['看見問題', '先到現場看誰在等、哪一步要人工對。'],
+  ['整理流程', '把角色、資料和例外情況寫清楚再動工。'],
+  ['協作建置', 'AI 加速寫程式，規則與架構由我決定。'],
+  ['持續驗證', '上線後看數字和現場回報，不對就改。'],
 ]
 
 // 「關於」區塊的廣告經歷。只放平台、檔期、分工與判讀方式；金額與成效數字只引用
@@ -154,7 +154,7 @@ function Hero() {
       <div className="hero-stage">
         <div className="intro-copy">
           <h1 id="intro-title">把想法，<br />做成真的能用的產品。</h1>
-          <p>從行銷現場出發，用技術與 AI 解決營運問題。</p>
+          <p>行銷企劃出身，把廣告量測和現場營運做成系統：<br />自己做、自己投、自己驗收。</p>
           <div className="hero-actions">
             <a className="portfolio-button" href="#work">探索我的作品 <ArrowRight size={19} aria-hidden="true" /></a>
             <a className="portfolio-button portfolio-button-secondary" href={contactHref} onClick={() => trackContactClick('hero_cta')}>聊聊你的需求 <ArrowUpRight size={19} aria-hidden="true" /></a>
@@ -171,9 +171,9 @@ function Hero() {
         </div>
       </div>
       <div className="expertise-strip">
-        <div><h2>行銷科技</h2><p>用技術放大行銷影響力。</p></div>
-        <div><h2>營運系統</h2><p>讓日常營運更有效率。</p></div>
-        <div><h2>自動化與 AI</h2><p>把重複的事交給技術，專注更有價值的事。</p></div>
+        <div><h2>行銷科技</h2><p>廣告追蹤、活動來源量測、GA4 判讀。</p></div>
+        <div><h2>營運系統</h2><p>報名、核銷、租借、請款，上線給現場每天用。</p></div>
+        <div><h2>自動化與 AI</h2><p>AI 客服草稿、排程監控，最後決定留給人。</p></div>
       </div>
     </section>
   )
@@ -184,7 +184,7 @@ function SelectedWork() {
     <div className="selected-exhibits">
       <a className="exhibit exhibit-main" href={caseUrl('15-meta-ads-warroom')} onClick={() => trackCaseClick('15-meta-ads-warroom', 'featured_card')}>
         <div className="exhibit-image camp-exhibit"><img src={adsImage} alt="Meta 廣告戰情室畫面，金額已打碼" width="1280" height="720" loading="lazy" /></div>
-        <div className="exhibit-copy"><h3>Meta 廣告戰情室</h3><p>每次到站 NT$2.35，進站到達率 81.3%</p><ArrowUpRight aria-hidden="true" /></div>
+        <div className="exhibit-copy"><h3>Meta 廣告戰情室</h3><p>整月 7,451 次到站，每次 NT$2.52</p><ArrowUpRight aria-hidden="true" /></div>
       </a>
       <a className="exhibit exhibit-side" href={caseUrl('20-campaign-measurement')} onClick={() => trackCaseClick('20-campaign-measurement', 'featured_card')}>
         <div className="exhibit-image review-exhibit measure-exhibit"><img src={measureImage} alt="活動登記依平台與來源拆解的報表，數字已打碼" width="1440" height="1156" loading="lazy" /></div>
@@ -204,7 +204,7 @@ function AdvertisingCase() {
       <div className="advertising-copy">
         <p className="advertising-eyebrow">廣告投放實績 · 2026 年 9 月</p>
         <h3 id="advertising-case-title">Meta 廣告代操</h3>
-        <p className="advertising-description">為休閒園區規劃 Facebook／Instagram 活動廣告，從文案與素材整理、受眾與預算配置，到網站追蹤與成效判讀。</p>
+        <p className="advertising-description">為九九峰動物樂園規劃 Facebook／Instagram 活動廣告，從文案與素材整理、受眾與預算配置，到網站追蹤與成效判讀。</p>
         <p className="advertising-description"><a className="advertising-contact" href="/reports/meta-ads-2026-09/#services">廣告代操｜月費合作・短期活動檔期 <ArrowRight size={18} aria-hidden="true" /></a></p>
         <div className="advertising-actions">
           <a className="portfolio-button" href="/reports/meta-ads-2026-09/" onClick={() => trackCaseClick('15-meta-ads-warroom', 'featured_card')}>查看 9 月完整案例 <ArrowUpRight size={18} aria-hidden="true" /></a>
@@ -325,7 +325,7 @@ function About() {
           <h2>懂現場，<br />也動手做。</h2>
           <div className="about-text">
             <p>我的起點是行銷企劃。每天在現場看見報名、核銷、對帳、客服與報表的摩擦，於是開始用技術逐一解決。</p>
-            <p>行銷這一端我也自己下場：為休閒園區操作 Meta 與 YouTube 廣告，從素材、受眾、追蹤到成效判讀一手處理，所以做系統時知道流量從哪裡來、該量什麼。</p>
+            <p>行銷這一端我也自己下場：為九九峰動物樂園操作 Meta 與 YouTube 廣告，從素材、受眾、追蹤到成效判讀一手處理，所以做系統時知道流量從哪裡來、該量什麼。</p>
             <p>現在，我專注在商業與技術之間，把模糊需求轉成能落地的 MarTech 與自動化產品。AI 加速執行，問題定義、架構判斷與驗證責任在我。</p>
           </div>
         </div>
@@ -364,7 +364,7 @@ export default function App() {
         <OutputStats />
         <About />
         <section className="portfolio-contact" id="contact">
-          <div className="page-width"><h2>一起，把下一個想法做出來。</h2><a href={contactHref} onClick={() => trackContactClick('contact_section')}>s110905toyo@gmail.com <ArrowUpRight aria-hidden="true" /></a></div>
+          <div className="page-width"><h2>有想改善的流程，寄信給我。</h2><a href={contactHref} onClick={() => trackContactClick('contact_section')}>s110905toyo@gmail.com <ArrowUpRight aria-hidden="true" /></a></div>
         </section>
       </main>
       <footer className="portfolio-footer page-width"><a className="wordmark" href="#top">Toyo Chang</a><span>© {new Date().getFullYear()} Toyo Chang</span></footer>

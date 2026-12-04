@@ -2,6 +2,8 @@
 
 [⬅️ 返回作品集總覽](../README.md)
 
+### 每天自動到三個平台下載報表、去重整理，早上就看得到前一天的營收
+
 ![Project Status](https://img.shields.io/badge/Status-Production-success)
 ![Tech Stack](https://img.shields.io/badge/Tech-Python%20%7C%20Selenium%20%7C%20Google%20Sheets%20API-green)
 ![Automation](https://img.shields.io/badge/Automation-Scheduled%20Tasks-orange)

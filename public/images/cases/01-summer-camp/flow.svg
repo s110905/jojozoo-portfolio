@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif">
+  <title>報名名額扣減流程</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#6b7a74"/>
+    </marker>
+  </defs>
+  <rect width="760" height="300" fill="#f7faf8"/>
+  <g font-size="15" text-anchor="middle">
+    <rect x="20" y="118" width="130" height="64" rx="10" fill="#fff" stroke="#c9d8cf"/>
+    <text x="85" y="146" fill="#1d2b26" font-weight="600">家長送出報名</text>
+    <text x="85" y="168" fill="#6b7a74" font-size="12">前台</text>
+
+    <rect x="200" y="118" width="150" height="64" rx="10" fill="#fff" stroke="#c9d8cf"/>
+    <text x="275" y="146" fill="#1d2b26" font-weight="600">開啟交易</text>
+    <text x="275" y="168" fill="#6b7a74" font-size="12">雲端函式</text>
+
+    <rect x="400" y="118" width="150" height="64" rx="10" fill="#fff" stroke="#c9d8cf"/>
+    <text x="475" y="146" fill="#1d2b26" font-weight="600">讀取剩餘名額</text>
+    <text x="475" y="168" fill="#6b7a74" font-size="12">同一筆交易內</text>
+
+    <rect x="600" y="40" width="145" height="72" rx="10" fill="#e6f2ec" stroke="#1f7a63"/>
+    <text x="672" y="70" fill="#14513f" font-weight="600">名額 −1</text>
+    <text x="672" y="92" fill="#14513f" font-size="13">報名成功</text>
+
+    <rect x="600" y="188" width="145" height="72" rx="10" fill="#fbf3e4" stroke="#b9852f"/>
+    <text x="672" y="218" fill="#6e4c14" font-weight="600">寫入候補</text>
+    <text x="672" y="240" fill="#6e4c14" font-size="13">依送出順序排隊</text>
+  </g>
+  <g stroke="#6b7a74" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <path d="M150 150H196"/>
+    <path d="M350 150H396"/>
+    <path d="M550 140C580 140 570 76 596 76"/>
+    <path d="M550 160C580 160 570 224 596 224"/>
+  </g>
+  <g font-size="12" fill="#6b7a74">
+    <text x="590" y="62" text-anchor="end">還有名額</text>
+    <text x="590" y="248" text-anchor="end">已額滿</text>
+  </g>
+</svg>

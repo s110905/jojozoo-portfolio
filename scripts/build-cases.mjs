@@ -61,16 +61,23 @@ function parseBadge(url) {
   return { label, value, tone: BADGE_COLORS[color.toLowerCase()] ?? 'muted' }
 }
 
+// 標題與內文裡的表情符號拿掉；© ® ™ 也屬於 Extended_Pictographic，要保留。
+const stripEmoji = (s) => s.replace(/(?![©®™])\p{Extended_Pictographic}️?[ \t]?/gu, '')
+
 /** 從 markdown 抽出頁首要用的欄位，並回傳剩下的正文。 */
 function extractFrontMatter(md) {
   const badges = []
   let title = ''
   let lead = ''
   let note = ''
+  // 副標與引言只認第一個 h2 之前的。以前不分位置抓，01 夏令營頁尾「成果證明」
+  // 的引言被抓到頁首，原段落變成空的。
+  let beforeFirstH2 = true
 
   const body = md
     .split(/\r?\n/)
     .filter((line) => {
+      if (line.startsWith('## ')) beforeFirstH2 = false
       // 徽章列：整行都是 shields.io 圖片
       if (/^!\[[^\]]*\]\(https:\/\/img\.shields\.io\//.test(line.trim())) {
         for (const m of line.matchAll(/\((https:\/\/img\.shields\.io\/[^)]+)\)/g)) {
@@ -85,11 +92,11 @@ function extractFrontMatter(md) {
         title = line.slice(2).trim()
         return false
       }
-      if (title && !lead && line.startsWith('### ')) {
+      if (title && beforeFirstH2 && !lead && line.startsWith('### ')) {
         lead = line.slice(4).trim()
         return false
       }
-      if (title && !note && line.startsWith('> ')) {
+      if (title && beforeFirstH2 && !note && line.startsWith('> ')) {
         note = line.slice(2).trim()
         return false
       }
@@ -98,7 +105,65 @@ function extractFrontMatter(md) {
     .join('\n')
     .trim()
 
-  return { title, lead, note, badges, body }
+  return { title, lead, note, badges, body: stripEmoji(body) }
+}
+
+// 案例頁頁首的標籤只留兩種：狀態（取 projects.ts 的中文狀態，跟首頁一致）與技術。
+// README 裡其他徽章（Focus、Value、Architecture…）對讀者沒有資訊量。
+function headerChips(badges, status) {
+  const chips = []
+  if (status) chips.push({ label: '狀態', value: status, tone: 'mint' })
+  const tech = badges.find((b) => /^(tech|stack|tech stack)$/i.test(b.label))
+  if (tech) chips.push({ label: '技術', value: tech.value.replace(/\s*\|\s*/g, '・'), tone: 'blue' })
+  return chips
+}
+
+/** 從 projects.ts 讀出每個案例的中文狀態。只用簡單 regex，不在建置時編譯 TS。 */
+async function readStatuses() {
+  const src = await readFile(join(ROOT, 'src', 'data', 'projects.ts'), 'utf8')
+  const map = {}
+  for (const m of src.matchAll(/slug: '([^']+)',[\s\S]*?status: '([^']+)'/g)) map[m[1]] = m[2]
+  return map
+}
+
+/** 把 HTML 依 h2 切段，方便隱藏、收合或刪掉空段落。 */
+function sections(html) {
+  const parts = html.split(/(?=<h2[ >])/)
+  const head = parts[0].startsWith('<h2') ? '' : parts.shift()
+  return {
+    head,
+    items: parts.map((part) => {
+      const m = part.match(/^<h2[^>]*>([\s\S]*?)<\/h2>/)
+      return { title: m ? m[1].replace(/<[^>]+>/g, '').trim() : '', html: part, rest: m ? part.slice(m[0].length) : part }
+    }),
+  }
+}
+
+/**
+ * 正文整理：刪空段落；有 case.json 時，依 hide 隱藏與上方摘要重複的段落、
+ * 依 collapse 把技術細節收進 <details>，mermaid 原始碼由預先畫好的流程圖取代。
+ */
+function arrangeProse(html, meta) {
+  const { head, items } = sections(html)
+  const matches = (list, title) => (list ?? []).some((k) => title.includes(k))
+  const out = items
+    .filter((s) => s.rest.replace(/<hr\s*\/?>/g, '').trim() !== '')
+    .filter((s) => !matches(meta?.hide, s.title))
+    .map((s) => {
+      let part = s.html
+      if (meta?.flow) part = part.replace(/<h3[^>]*>[^<]*架構[^<]*<\/h3>\s*<pre><code class="language-mermaid">[\s\S]*?<\/code><\/pre>/g, '')
+      if (matches(meta?.collapse, s.title)) {
+        return `<details class="case-details"><summary>${s.title}</summary>${part.replace(/^<h2[^>]*>[\s\S]*?<\/h2>/, '')}</details>`
+      }
+      return part
+    })
+  return head + out.join('')
+}
+
+async function readCaseMeta(slug) {
+  const file = join(ROOT, slug, 'case.json')
+  if (!existsSync(file)) return null
+  return JSON.parse(await readFile(file, 'utf8'))
 }
 
 /** 把 README 裡的相對連結改成站內路徑，外部連結補上 target。 */
@@ -184,7 +249,7 @@ function page({ title, description, canonical, ogImage, body, breadcrumb = [] })
 
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙</text></svg>" />
     <link rel="stylesheet" href="${CSS_HREF}" />
-    <link rel="stylesheet" href="/case.css?v=20260912-teal" />
+    <link rel="stylesheet" href="/case.css?v=20261204-layout" />
 
     <script type="application/ld+json">${jsonLd}</script>
 ${breadcrumbLd ? `    <script type="application/ld+json">${breadcrumbLd}</script>\n` : ''}    <script src="/ga.js" defer></script>
@@ -210,25 +275,85 @@ ${body}
 `
 }
 
-function demoBlock(slug) {
+function demoBlock(slug, chapters = []) {
   // 影片依分類放在 public/videos/<分類>/ 底下，網址也走同一套路徑（見 lib/video-categories.mjs）
   if (!existsSync(join(ROOT, 'public', videoPath(slug, 'mp4')))) return ''
   const caption = DEMO_NOTES[slug] ?? '實際上線畫面錄製。'
   const src = (ext) => videoHref(slug, ext)
+  // 時間點說明：讓沒時間看完影片的人知道每一段在看什麼。案例頁不放 JS（CSP），所以是純文字不能點跳。
+  const chapterList = chapters.length
+    ? `\n          <ol class="case-chapters" aria-label="影片段落">${chapters
+        .map((c) => `<li><time>${esc(c.t)}</time>${esc(c.label)}</li>`)
+        .join('')}</ol>`
+    : ''
   return `        <figure class="case-demo">
           <video controls preload="none" playsinline muted width="1280" height="720" poster="${src('jpg')}">
             <source src="${src('webm')}" type="video/webm" />
             <source src="${src('mp4')}" type="video/mp4" />
             <a href="${src('mp4')}">下載示範影片</a>
-          </video>
+          </video>${chapterList}
           <figcaption>示範影片（無聲）·&nbsp;${esc(caption)}</figcaption>
         </figure>
 `
 }
 
-function caseBody({ index, total, title, lead, note, badges, toc, content, slug, prev, next }) {
-  const chips = badges.length
-    ? `<div class="case-chips">${badges
+/** 「30 秒看懂」：一句話、最多三個數字、我負責什麼。缺的欄位就不輸出。 */
+function summaryBlock(meta) {
+  if (!meta?.summary) return ''
+  const metrics = (meta.metrics ?? []).slice(0, 3)
+  const grid = metrics.length
+    ? `<dl class="case-metrics">${metrics
+        .map((m) => `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd>${m.note ? `<p>${esc(m.note)}</p>` : ''}</div>`)
+        .join('')}</dl>`
+    : ''
+  const role = meta.role ? `<p class="case-role"><strong>我負責</strong>${esc(meta.role)}</p>` : ''
+  return `        <section class="case-summary" aria-label="30 秒看懂">
+          <p class="case-summary-text">${esc(meta.summary)}</p>
+          ${grid}
+          ${role}
+        </section>
+`
+}
+
+function beforeAfterBlock(rows = []) {
+  if (!rows.length) return ''
+  return `        <section class="case-compare" aria-labelledby="compare-title">
+          <h2 id="compare-title">以前 → 現在</h2>
+          <div class="case-compare-grid" role="table" aria-label="以前與現在的做法">
+            <div class="case-compare-head" role="row"><span role="columnheader"></span><span role="columnheader">以前</span><span role="columnheader">現在</span></div>
+${rows
+  .map((r) => `            <div class="case-compare-row" role="row"><strong role="rowheader">${esc(r.label)}</strong><span role="cell" data-label="以前">${esc(r.before)}</span><span role="cell" data-label="現在">${esc(r.after)}</span></div>`)
+  .join('\n')}
+          </div>
+        </section>
+`
+}
+
+function shotsBlock(slug, shots = []) {
+  if (!shots.length) return ''
+  return `        <section class="case-shots" aria-labelledby="shots-title">
+          <h2 id="shots-title">關鍵畫面</h2>
+          <div class="case-shots-grid">
+${shots
+  .map((s, i) => `            <figure><img src="/images/cases/${slug}/${s.src}" alt="${esc(s.caption)}" width="${s.width ?? 1280}" height="${s.height ?? 720}" loading="lazy" decoding="async" /><figcaption><span>${i + 1}</span>${esc(s.caption)}</figcaption></figure>`)
+  .join('\n')}
+          </div>
+        </section>
+`
+}
+
+function flowBlock(slug, flow) {
+  if (!flow) return ''
+  return `        <figure class="case-flow">
+          <img src="/images/cases/${slug}/${flow.src}" alt="${esc(flow.caption)}" width="${flow.width}" height="${flow.height}" loading="lazy" decoding="async" />
+          <figcaption>${esc(flow.caption)}</figcaption>
+        </figure>
+`
+}
+
+function caseBody({ index, total, title, lead, note, chips: chipList, content, slug, prev, next, meta }) {
+  const chips = chipList.length
+    ? `<div class="case-chips">${chipList
         .map((b) => `<span class="chip chip-${b.tone}"><small>${esc(b.label)}</small>${esc(b.value)}</span>`)
         .join('')}</div>`
     : ''
@@ -241,15 +366,13 @@ function caseBody({ index, total, title, lead, note, badges, toc, content, slug,
   return `      <main id="main" class="case-page section">
         <p class="eyebrow">CASE ${String(index).padStart(2, '0')} / ${String(total).padStart(2, '0')}</p>
         <h1>${esc(title)}</h1>
-        ${lead ? `<p class="case-lead">${esc(lead)}</p>` : ''}
+        ${lead && !meta?.summary ? `<p class="case-lead">${esc(lead)}</p>` : ''}
         ${chips}
-        ${note ? `<p class="case-note">${marked.parseInline(note)}</p>` : ''}
-${demoBlock(slug)}        ${toc}
-        <article class="prose">
+${meta?.summary ? summaryBlock(meta) : note ? `        <p class="case-note">${marked.parseInline(stripEmoji(note))}</p>\n` : ''}${demoBlock(slug, meta?.chapters)}${beforeAfterBlock(meta?.beforeAfter)}${shotsBlock(slug, meta?.shots)}${flowBlock(slug, meta?.flow)}        <article class="prose">
 ${content}
         </article>
         <section class="case-contact" aria-labelledby="case-contact-title">
-          <p class="eyebrow">NEXT PROJECT</p>
+          <p class="eyebrow">下一步</p>
           <h2 id="case-contact-title">你也有類似流程想改善？</h2>
           <p>把目前的做法、卡點或想達成的結果寄給我，我們可以先從問題怎麼拆開始聊。</p>
           <a class="case-contact-link" href="mailto:${CONTACT_EMAIL}?subject=${contactSubject}" data-ga-event="contact_click" data-ga-entry-point="case_cta" data-ga-case-slug="${esc(slug)}">
@@ -295,10 +418,11 @@ async function main() {
     .sort()
 
   // 先讀一輪標題，前後導覽才有名字可用
+  const statuses = await readStatuses()
   const cases = []
   for (const slug of slugs) {
     const md = await readFile(join(ROOT, slug, 'README.md'), 'utf8')
-    cases.push({ slug, md, ...extractFrontMatter(md) })
+    cases.push({ slug, md, meta: await readCaseMeta(slug), ...extractFrontMatter(md) })
   }
 
   // 首頁的內容來自 React 元件與案例資料，所以看 src/ 與 index.html
@@ -307,9 +431,10 @@ async function main() {
   ]
 
   for (const [i, item] of cases.entries()) {
-    const { slug, title, lead, note, badges, body } = item
-    const parsed = rewriteLinks(marked.parse(body), slug)
-    const { html: content, toc } = withToc(parsed)
+    const { slug, title, lead, note, badges, body, meta } = item
+    // 章節目錄拿掉了：摘要、對照與截圖移到前面後，正文變短，技術細節也收合了。
+    const content = arrangeProse(rewriteLinks(marked.parse(body), slug), meta)
+    const chips = headerChips(badges, statuses[slug])
     const ogImage = existsSync(join(ROOT, 'public/images/cases', slug, 'og.jpg'))
       ? `${SITE}/images/cases/${slug}/og.jpg`
       : `${SITE}/images/og-cover-v2.jpg`
@@ -317,7 +442,7 @@ async function main() {
 
     const html = page({
       title,
-      description: lead || note || title,
+      description: meta?.summary || lead || note || title,
       canonical,
       ogImage,
       breadcrumb: [
@@ -327,7 +452,7 @@ async function main() {
       body: caseBody({
         index: i + 1,
         total: cases.length,
-        title, lead, note, badges, toc, content, slug,
+        title, lead, note, chips, content, slug, meta,
         prev: cases[i - 1],
         next: cases[i + 1],
       }),

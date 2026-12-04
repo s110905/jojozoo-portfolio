@@ -90,6 +90,57 @@
 }
 .case-demo figcaption { margin-top: 12px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
 
+/* 30 秒看懂 */
+.case-summary {
+  margin: 30px 0 0;
+  padding: 26px 28px;
+  border: 1px solid #bfd8ca;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.case-summary-text { margin: 0; color: var(--text); font-size: 18px; font-weight: 600; line-height: 1.7; }
+.case-metrics { margin: 22px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.case-metrics div { padding: 16px 18px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.case-metrics dt { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.case-metrics dd { margin: 6px 0 0; color: var(--accent); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.case-metrics p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.case-role { margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.case-role strong { margin-right: 10px; color: var(--text); }
+
+/* 影片段落 */
+.case-chapters { margin: 14px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 18px; }
+.case-chapters li { display: flex; gap: 10px; color: var(--text); font-size: 13.5px; line-height: 1.6; }
+.case-chapters time { flex: none; color: var(--accent); font: 500 12.5px 'IBM Plex Mono', monospace; padding-top: 1px; }
+
+/* 以前 → 現在 */
+.case-compare, .case-shots { margin-top: 56px; }
+.case-compare h2, .case-shots h2 { margin: 0; font-size: clamp(23px, 3.4vw, 28px); letter-spacing: -0.025em; }
+.case-compare-grid { margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.case-compare-head, .case-compare-row { display: grid; grid-template-columns: 7.5em 1fr 1fr; }
+.case-compare-head span { padding: 10px 16px; background: #e4eee9; color: var(--text); font-size: 12px; font-weight: 600; }
+.case-compare-row > * { padding: 14px 16px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.7; }
+.case-compare-row strong { color: var(--text); font-weight: 600; }
+.case-compare-row span:nth-of-type(1) { color: var(--muted); }
+.case-compare-row span:nth-of-type(2) { color: var(--text); background: #f1f7f3; }
+
+/* 關鍵畫面 */
+.case-shots-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.case-shots figure, .case-flow { margin: 0; }
+.case-shots img, .case-flow img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.case-shots figcaption { margin-top: 10px; display: flex; gap: 10px; color: var(--text); font-size: 13.5px; line-height: 1.65; }
+.case-shots figcaption span { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.case-flow { margin-top: 40px; }
+.case-flow figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+/* 收合的技術細節 */
+.case-details { margin: 28px 0 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.case-details summary { cursor: pointer; padding: 16px 20px; color: var(--text); font-size: 16px; font-weight: 600; }
+.case-details summary:hover { color: var(--accent); }
+.case-details[open] summary { border-bottom: 1px solid var(--line); }
+.case-details > :not(summary) { margin-inline: 20px; }
+.case-details > :last-child { margin-bottom: 20px; }
+.prose > .case-details:first-of-type { margin-top: 56px; }
+
 .case-toc {
   margin: 44px 0 0;
   padding: 22px 24px;
@@ -222,4 +273,15 @@
   .case-nav { flex-direction: column; }
   .case-nav-link { flex: 1 1 auto; }
   .case-nav-next { text-align: left; }
+  .case-summary { padding: 20px 18px; }
+  .case-summary-text { font-size: 16.5px; }
+  .case-shots-grid { grid-template-columns: 1fr; }
+  .case-compare-head { display: none; }
+  .case-compare-row { grid-template-columns: 1fr; }
+  .case-compare-row > * { border-top: 0; padding: 4px 16px; }
+  .case-compare-row strong { padding-top: 14px; border-top: 1px solid var(--line); }
+  .case-compare-row span { padding-bottom: 8px; }
+  .case-compare-row span::before { content: attr(data-label) '｜'; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .case-compare-row span:nth-of-type(2) { margin: 0 12px 14px; border-radius: 6px; padding: 8px 10px; }
+  .case-compare-head + .case-compare-row strong { border-top: 0; }
 }

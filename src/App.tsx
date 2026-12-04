@@ -10,7 +10,7 @@ import OutputStats from './OutputStats'
 const heroClipBase = '/videos/hero'
 const heroClips = [
   { slug: '01-summer-camp', src: `${heroClipBase}/signup`, toolbar: 'jojozoopark.com/camp', label: '夏令營報名系統：從活動介紹捲到選梯次的報名表' },
-  { slug: '13-customer-service-automation', src: `${heroClipBase}/ai-service`, toolbar: '客服調度台・示範資料', label: 'AI 客服調度台：AI 先擬回覆，人工確認後才送出' },
+  { slug: '13-customer-service-automation', src: `${heroClipBase}/ai-service`, toolbar: 'Google 評論客服中控表', label: 'Google 評論審核表：AI 擬好草稿與風險等級，人工核准後整點發布，高風險評論被擋下' },
 ]
 const heroPhoneClip = { slug: '14-anniversary-find-four', src: `${heroClipBase}/stamp-phone` }
 const projectBySlug = (slug: string) => projects.find(project => project.slug === slug)!

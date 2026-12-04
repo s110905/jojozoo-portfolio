@@ -21,6 +21,7 @@ import { fakeArtworkSvg } from './lib/fake-artwork.mjs'
 import { renderReportPage } from './lib/render-report-page.mjs'
 import { renderTerminalPage } from './lib/render-terminal-page.mjs'
 import { renderClickmapPage } from './lib/render-clickmap-page.mjs'
+import { originalText, renderReviewSheetPage } from './lib/render-review-sheet-page.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const RAW_DIR = join(ROOT, 'video-raw')
@@ -319,45 +320,31 @@ const DEMOS = {
     },
   },
 
-  // 客服自動化的審核台。專案的 .env.local 同樣設了 NEXT_PUBLIC_USE_MOCK=true，
-  // 前端走內建預覽資料；另外把整個對外網域攔掉，確保不會連到正式 Chatwoot
-  // （那支的 API token 就放在 .env.local，絕對不能真的打過去）。
+  // Google 評論回覆系統。操作台是 Google Sheet，裡面是正式評論與帳號權限，不能開來錄；
+  // 錄的是專案自己留下的 AI 輸出原文（9 月驗收樣本），排成審核表的樣子播放。
+  // 挑的 6 列都不含個人資料；Critical 那列只留星等與分類，內容與草稿不顯示。
+  // 原本這裡錄的是 jojozoo-support 的多通路客服調度台，那是另一個專案，已改掉。
   '13-customer-service-automation': {
-    dev: { cwd: `${PROJECTS}/jojozoo-support`, cmd: 'npx next dev --port 3007', port: 3007 },
+    url: pathToFileURL(join(RAW_DIR, 'sheet-13-review.html')).href,
+    path: '',
     viewport: DESKTOP,
     wait: 'domcontentloaded',
-    probeWait: 8000,
-    beforeGoto: async (context) => {
-      await context.route('**://**', (route) => {
-        const url = new URL(route.request().url())
-        if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return route.continue()
-        console.log(`  外部請求已攔下 → ${url.hostname}${url.pathname}`)
-        return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+    beforeGoto: async () => {
+      const all = JSON.parse(await readFile(join(PROJECTS, '99cutezoo-cs', 'samples', 'review-ai-results.json'), 'utf8'))
+      const rows = [82, 72, 48, 22, 17, 2].map((i) => {
+        const r = all[i]
+        return { rating: r.rating, text: originalText(r.review_text), category: r.category, risk: r.risk_level, auto: r.allow_auto_reply, draft: r.reply_draft }
       })
+      await mkdir(RAW_DIR, { recursive: true })
+      await writeFile(join(RAW_DIR, 'sheet-13-review.html'), renderReviewSheetPage({
+        title: 'Google 評論 AI 回覆系統：審核表',
+        sheetName: 'Google 評論客服中控表',
+        rows,
+        footnote: '評論、分類、風險等級、可否自動與草稿為 2026 年 9 月驗收樣本的實際 AI 輸出，只重現表格外觀。來源資料不含評論者姓名；高風險評論內容不公開。狀態欄的變化是流程示意，這批樣本沒有公開發布。',
+      }))
     },
     tour: async (page) => {
-      await page.getByRole('button', { name: /產生 AI 建議/ }).waitFor({ timeout: 90000 })
-      await page.waitForTimeout(2600)
-
-      await page.getByRole('button', { name: /產生 AI 建議/ }).click()
-      await page.waitForTimeout(2600)
-      // 建議展開在對話串裡，中欄要自己捲；整頁 scroll 對這個三欄版面沒有作用
-      await page.mouse.move(640, 320)
-      await page.mouse.wheel(0, 320)
-      await page.waitForTimeout(3000)
-
-      // 送出前一定要有人改過：這支的設計就是 AI 出草稿、人工確認後才送
-      await type(page, page.locator('textarea').first(), '您好，四歲兒童適用免費入園（未滿 3 歲或 100cm 以下免費，3~12 歲適用博愛票）。')
-      await page.waitForTimeout(1200)
-      await page.getByRole('button', { name: /檢查後送出/ }).click()
-      await page.waitForTimeout(3000)
-
-      // 送出前還有一道人工確認：要先勾「我已確認收件人與完整內容」才解鎖送出鍵。
-      // 這道防呆本身就是這個案例的賣點之一，值得留在畫面上多停一會。
-      await page.locator('input[type="checkbox"]').first().check()
-      await page.waitForTimeout(1800)
-      await page.getByRole('button', { name: /確認並送出/ }).click()
-      await page.waitForTimeout(4000)
+      await page.waitForTimeout(15500)
     },
   },
 

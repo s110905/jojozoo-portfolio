@@ -4,8 +4,19 @@ import { categoryLabels, filterOptions, projects, projectsByImportance, stripPro
 import './portfolio.css'
 import OutputStats from './OutputStats'
 
-// 首屏桌機框與手機框都放官網首頁影片。先顯示第一格（9 KB，當 LCP），網頁載入完才開始下載影片，
-// 首屏不會因為影片變慢；減少動態效果的人改看最後一格（標題已進場）的靜態圖。
+// 首屏輪播三個代表案例：桌機框輪流播報名系統與 AI 客服，手機框播掃碼集點。
+// 短片放在 public/videos/hero/，由各案例示範影片剪出（報名系統只取前 14.8 秒，
+// 原片第 15.75 秒起會出現匯款帳號）。先顯示第一格，網頁載入完才開始下載影片。
+const heroClipBase = '/videos/hero'
+const heroClips = [
+  { slug: '01-summer-camp', src: `${heroClipBase}/signup`, toolbar: 'jojozoopark.com/camp', label: '夏令營報名系統：從活動介紹捲到選梯次的報名表' },
+  { slug: '13-customer-service-automation', src: `${heroClipBase}/ai-service`, toolbar: '客服調度台・示範資料', label: 'AI 客服調度台：AI 先擬回覆，人工確認後才送出' },
+]
+const heroPhoneClip = { slug: '14-anniversary-find-four', src: `${heroClipBase}/stamp-phone` }
+const projectBySlug = (slug: string) => projects.find(project => project.slug === slug)!
+
+// 官網首頁改版（21 號案例）的桌機與手機影片，放在作品區的官網案例裡。
+// 減少動態效果的人改看最後一格（標題已進場）的靜態圖。
 const heroFirstFrame = '/images/cases/21-homepage-hero-video/hero-first.webp'
 const heroEndFrame = '/images/cases/21-homepage-hero-video/hero-end.webp'
 // 手機框放同一個首頁的手機直式版（390×844 錄製），規則與桌機框相同。
@@ -109,39 +120,104 @@ function ProductStrip() {
   )
 }
 
-type HeroVideoProps = { src: string; firstFrame: string; endFrame: string; width: number; height: number; label: string }
+type HeroVideoProps = { src: string; firstFrame: string; endFrame: string; width: number; height: number; label: string; whenVisible?: boolean }
 
-function HeroVideo({ src, firstFrame, endFrame, width, height, label }: HeroVideoProps) {
+// 等網頁載入完才開始下載；但 load 可能被卡住的第三方資源（例如擴充功能注入的字型）
+// 無限延後，所以最多等 2 秒就開始。回傳清除函式。
+const afterPageLoad = (start: () => void) => {
+  let started = false
+  const once = () => {
+    if (started) return
+    started = true
+    start()
+  }
+  const timer = window.setTimeout(once, 2000)
+  if (document.readyState === 'complete') once()
+  else window.addEventListener('load', once, { once: true })
+  return () => {
+    window.clearTimeout(timer)
+    window.removeEventListener('load', once)
+  }
+}
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// whenVisible：不在首屏的影片只在捲到附近時載入並播放，離開畫面就暫停。
+function HeroVideo({ src, firstFrame, endFrame, width, height, label, whenVisible = false }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       video.poster = endFrame
       return
     }
-    // 等 load 再下載，避免跟首屏搶頻寬；但 load 可能被卡住的第三方資源（例如擴充功能
-    // 注入的字型）無限延後，所以最多等 2 秒就開始。
-    let started = false
-    const start = () => {
-      if (started) return
-      started = true
+    if (whenVisible && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          video.preload = 'auto'
+          video.play().catch(() => {})
+        } else video.pause()
+      }, { threshold: 0.3 })
+      observer.observe(video)
+      return () => observer.disconnect()
+    }
+    return afterPageLoad(() => {
       video.preload = 'auto'
       video.play().catch(() => {})
-    }
-    const timer = window.setTimeout(start, 2000)
-    if (document.readyState === 'complete') start()
-    else window.addEventListener('load', start, { once: true })
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('load', start)
-    }
-  }, [endFrame])
+    })
+  }, [endFrame, whenVisible])
   return (
     <video ref={videoRef} muted playsInline loop preload="none" poster={firstFrame} width={width} height={height} aria-label={label}>
       <source src={`${src}.webm`} type="video/webm" />
       <source src={`${src}.mp4`} type="video/mp4" />
     </video>
+  )
+}
+
+// 首屏的產品展示：桌機框一次只掛一支影片，播完換下一支（key 變動會重建 video，
+// 只下載正在播的那支）；下方說明列顯示目前案例與成果，圓點可手動切換。
+function HeroShowcase() {
+  const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    return afterPageLoad(() => setPlaying(true))
+  }, [])
+  useEffect(() => {
+    if (playing) videoRef.current?.play().catch(() => {})
+  }, [playing, index])
+  const clip = heroClips[index]
+  const project = projectBySlug(clip.slug)
+  const phone = projectBySlug(heroPhoneClip.slug)
+  return (
+    <div className="hero-visual">
+      <div className="project-composition" aria-label="代表案例的實際操作畫面">
+        <a className="desktop-mockup" href={caseUrl(clip.slug)} onClick={() => trackCaseClick(clip.slug, 'hero_mockup')} aria-label={`查看案例：${project.title}`}>
+          <div className="device-toolbar" aria-hidden="true"><i /><i /><i /><span>{clip.toolbar}</span></div>
+          <video key={clip.src} ref={videoRef} muted playsInline preload={playing ? 'auto' : 'none'} poster={`${clip.src}-first.webp`} width={960} height={540} aria-label={clip.label} onEnded={() => setIndex((index + 1) % heroClips.length)}>
+            <source src={`${clip.src}.webm`} type="video/webm" />
+            <source src={`${clip.src}.mp4`} type="video/mp4" />
+          </video>
+        </a>
+        <a className="phone-mockup" href={caseUrl(phone.slug)} onClick={() => trackCaseClick(phone.slug, 'hero_mockup')} aria-label={`查看案例：${phone.title}`}>
+          <HeroVideo src={heroPhoneClip.src} firstFrame={`${heroPhoneClip.src}-first.webp`} endFrame={`${heroPhoneClip.src}-first.webp`} width={336} height={720} label="周年慶掃碼集點：掃 QR 收集成功，進度即時更新" />
+        </a>
+        <span className="phone-tag" aria-hidden="true">掃碼集點</span>
+      </div>
+      <div className="hero-caption">
+        <a href={caseUrl(clip.slug)} onClick={() => trackCaseClick(clip.slug, 'hero_mockup')}>
+          <strong>{project.title}</strong>
+          <span>{project.proof}</span>
+        </a>
+        <div className="hero-dots" role="group" aria-label="切換桌機畫面的案例">
+          {heroClips.map((item, i) => (
+            <button key={item.slug} type="button" aria-pressed={i === index} aria-label={projectBySlug(item.slug).title} onClick={() => setIndex(i)} />
+          ))}
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -157,15 +233,7 @@ function Hero() {
             <a className="portfolio-button portfolio-button-secondary" href={contactHref} onClick={() => trackContactClick('hero_cta')}>聊聊你的需求 <ArrowUpRight size={19} aria-hidden="true" /></a>
           </div>
         </div>
-        <div className="project-composition" aria-label="官網首頁影片大圖的桌機與手機實際畫面">
-          <a className="desktop-mockup" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'hero_mockup')} aria-label="查看官網首頁影片大圖改版案例">
-            <div className="device-toolbar" aria-hidden="true"><i /><i /><i /><span>jojozoopark.com</span></div>
-            <HeroVideo src={heroVideoBase} firstFrame={heroFirstFrame} endFrame={heroEndFrame} width={1280} height={720} label="官網首頁影片大圖桌機版：大嘴鳥飛入停穩後標題進場" />
-          </a>
-          <a className="phone-mockup" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'hero_mockup')} aria-label="查看官網首頁影片大圖改版案例（手機版）">
-            <HeroVideo src={`${heroVideoBase}-mobile`} firstFrame={heroMobileFirstFrame} endFrame={heroMobileEndFrame} width={390} height={844} label="官網首頁影片大圖手機版：大嘴鳥飛入停穩後標題進場" />
-          </a>
-        </div>
+        <HeroShowcase />
       </div>
       <div className="expertise-strip">
         <div><h2>行銷科技</h2><p>廣告追蹤、活動來源量測、GA4 判讀。</p></div>
@@ -180,9 +248,9 @@ function AdvertisingCase() {
   return (
     <section className="advertising-case" aria-labelledby="advertising-case-title">
       <div className="advertising-copy">
-        <p className="advertising-eyebrow">廣告投放實績 · 2026 年 9 月</p>
-        <h3 id="advertising-case-title">Meta 廣告代操</h3>
-        <p className="advertising-description">為九九峰動物樂園規劃 Facebook／Instagram 活動廣告，從文案與素材整理、受眾與預算配置，到網站追蹤與成效判讀。</p>
+        <p className="advertising-eyebrow">廣告投放實績 · Meta 與 Google Ads</p>
+        <h3 id="advertising-case-title">廣告代操</h3>
+        <p className="advertising-description">為九九峰動物樂園規劃 Facebook／Instagram 活動廣告與 YouTube 影片廣告，從文案與素材整理、受眾與預算配置，到網站追蹤與成效判讀。</p>
         <p className="advertising-description"><a className="advertising-contact" href="/reports/meta-ads-2026-09/#services">廣告代操｜月費合作・短期活動檔期 <ArrowRight size={18} aria-hidden="true" /></a></p>
         <div className="advertising-actions">
           <a className="portfolio-button" href="/reports/meta-ads-2026-09/" onClick={() => trackCaseClick('15-meta-ads-warroom', 'featured_card')}>查看 9 月完整案例 <ArrowUpRight size={18} aria-hidden="true" /></a>
@@ -210,32 +278,37 @@ function AdvertisingCase() {
         </dl>
         <a className="portfolio-button portfolio-button-secondary" href={caseUrl('20-campaign-measurement')} onClick={() => trackCaseClick('20-campaign-measurement', 'featured_card')}>看成效怎麼算 <ArrowRight size={18} aria-hidden="true" /></a>
       </div>
+      {/* YouTube 常態曝光仍在投放中，只寫做法與判讀規則，不放花費與成效數字。 */}
+      <div className="advertising-measure">
+        <div className="advertising-measure-copy">
+          <p className="advertising-eyebrow">Google Ads · YouTube 影片廣告 · 2026 年 11 月起</p>
+          <h4>觸及型影片，看曝光與觀看，不拿轉換數當成效</h4>
+          <p>直式影片分 6 秒與 24 秒兩版做常態曝光，花費與觀看資料接進同一個戰情室判讀。</p>
+        </div>
+        <ul className="advertising-points">
+          <li><strong>兩版分開評估、放在同一個活動</strong>6 秒版看千次曝光成本與觸及，24 秒版看觀看率；日預算小，拆開會分散系統學習。</li>
+          <li><strong>地區報表先訂門檻再縮範圍</strong>各行政區的觀看率對照 GA4 進站城市；第一次跑完沒有地區達到排除門檻，先不縮小投放範圍。</li>
+        </ul>
+        <a className="portfolio-button portfolio-button-secondary" href={caseUrl('15-meta-ads-warroom')} onClick={() => trackCaseClick('15-meta-ads-warroom', 'featured_card')}>看戰情室怎麼判讀 <ArrowRight size={18} aria-hidden="true" /></a>
+      </div>
     </section>
   )
 }
 
-// 影片只在捲到附近時才載入並播放，離開畫面就暫停，不影響首屏載入。
-// 減少動態效果的使用者只看到海報，可自行按播放。
+// 桌機框與手機框同時播官網首頁的兩種版本；捲到附近才載入，離開畫面就暫停。
 function WebsiteCase() {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video || !('IntersectionObserver' in window)) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) video.play().catch(() => {})
-      else video.pause()
-    }, { threshold: 0.4 })
-    observer.observe(video)
-    return () => observer.disconnect()
-  }, [])
   return (
     <section className="website-case" aria-labelledby="website-case-title">
       <div className="website-media">
-        <video ref={videoRef} muted playsInline loop controls preload="none" poster={`${heroVideoBase}.jpg`} width="1280" height="720" aria-label="官網首頁載入畫面：大嘴鳥飛入停穩後標題進場">
-          <source src={`${heroVideoBase}.webm`} type="video/webm" />
-          <source src={`${heroVideoBase}.mp4`} type="video/mp4" />
-        </video>
+        <div className="project-composition is-website" aria-label="官網首頁影片大圖的桌機與手機實際畫面">
+          <a className="desktop-mockup" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'featured_card')} aria-label="查看官網首頁影片大圖改版案例">
+            <div className="device-toolbar" aria-hidden="true"><i /><i /><i /><span>jojozoopark.com</span></div>
+            <HeroVideo whenVisible src={heroVideoBase} firstFrame={heroFirstFrame} endFrame={heroEndFrame} width={1280} height={720} label="官網首頁影片大圖桌機版：大嘴鳥飛入停穩後標題進場" />
+          </a>
+          <a className="phone-mockup" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'featured_card')} aria-label="查看官網首頁影片大圖改版案例（手機版）">
+            <HeroVideo whenVisible src={`${heroVideoBase}-mobile`} firstFrame={heroMobileFirstFrame} endFrame={heroMobileEndFrame} width={390} height={844} label="官網首頁影片大圖手機版：大嘴鳥飛入停穩後標題進場" />
+          </a>
+        </div>
       </div>
       <div className="website-copy">
         <p className="advertising-eyebrow">官網改版實績 · 2026 年 11 月</p>

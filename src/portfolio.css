@@ -54,6 +54,20 @@
 .phone-mockup { position: absolute; width: 27%; aspect-ratio: .47; right: 0; bottom: 10px; border: 7px solid #19202b; border-radius: 28px; background: #19202b; overflow: hidden; transform: rotate(9deg); box-shadow: 8px 16px 24px #18383229; transition: transform .3s; }
 .phone-mockup:hover { transform: rotate(5deg) translateY(-5px); }
 .phone-mockup::after { content: ''; position: absolute; top: 5px; left: 29%; width: 42%; height: 13px; border-radius: 16px; background: #19202b; }
+.hero-visual { min-width: 0; padding-top: 28px; }
+.hero-visual .project-composition { margin-top: 0; height: 400px; }
+.phone-tag { position: absolute; right: 4%; bottom: -14px; padding: 3px 10px; border-radius: 999px; background: #19202b; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.hero-caption { position: relative; z-index: 3; display: flex; align-items: center; gap: 16px; max-width: 74%; margin-top: 34px; padding: 10px 14px; border: 1px solid var(--portfolio-line); border-radius: 8px; background: #fff; }
+.hero-caption a { display: flex; flex-direction: column; min-width: 0; flex: 1; color: inherit; text-decoration: none; }
+.hero-caption strong { font-size: 15px; line-height: 1.5; }
+.hero-caption span { color: var(--portfolio-muted); font-size: 13px; line-height: 1.6; }
+.hero-caption a:hover strong { text-decoration: underline; }
+.hero-dots { display: flex; gap: 4px; }
+.hero-dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.hero-dots button::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: #c5cbd4; transition: width .2s; }
+.hero-dots button[aria-pressed="true"]::before { width: 20px; border-radius: 4px; background: var(--portfolio-accent); }
+.advertising-points { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; color: var(--portfolio-muted); font-size: 13px; line-height: 1.75; }
+.advertising-points strong { display: block; color: var(--portfolio-text); font-size: 14px; }
 .phone-mockup img, .phone-mockup video { display: block; width: 100%; height: 100%; object-fit: cover; background: #4f7a3a; }
 .expertise-strip { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 48px; margin-top: 20px; padding-block: 22px 56px; }
 .expertise-strip > div { border-left: 1px solid var(--portfolio-line); padding-left: 24px; }
@@ -79,7 +93,9 @@
 .advertising-note { color: var(--portfolio-muted); font-size: 12px; line-height: 1.8; }
 .website-case { display: grid; grid-template-columns: 1.15fr 1fr; gap: 44px; align-items: center; padding: 36px; margin-bottom: 36px; border: 1px solid var(--portfolio-line); border-radius: 8px; background: #fff; }
 .website-media, .website-copy { min-width: 0; }
-.website-media video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; background: #1d3b2f; object-fit: cover; }
+.project-composition.is-website { height: auto; aspect-ratio: 16 / 11; margin: 0 10px 0 0; }
+.is-website .desktop-mockup { top: 6%; width: 84%; }
+.is-website .phone-mockup { width: 25%; bottom: 4%; }
 .website-copy h3 { margin-top: 10px; font-size: clamp(26px, 2.7vw, 36px); line-height: 1.4; letter-spacing: -.04em; }
 .website-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 22px 0 12px; }
 .website-stats > div { display: flex; flex-direction: column-reverse; }
@@ -207,7 +223,7 @@
 @media (max-width: 1100px) {
   .portfolio-root .page-width { width: calc(100% - 64px); }
   .hero-stage { grid-template-columns: 1fr 1.1fr; min-height: 370px; }
-  .project-composition { height: 340px; }
+  .hero-visual .project-composition { height: 340px; }
   .desktop-mockup { top: 40px; }
   .phone-mockup { bottom: 20px; border-width: 5px; border-radius: 22px; }
   .intro-copy h1 { font-size: 30px; }
@@ -237,12 +253,16 @@
   .intro-copy > p { margin-top: 16px; font-size: 15px; max-width: 350px; }
   .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
   .portfolio-button { min-height: 48px; gap: 9px; padding-inline: 14px; }
-  .project-composition { height: clamp(250px, 62vw, 400px); margin: 10px 8px 0; }
+  .hero-visual .project-composition { height: clamp(250px, 62vw, 400px); margin: 10px 8px 0; }
+  .hero-visual { padding-top: 0; }
   .desktop-mockup { top: 28px; left: 2%; width: 80%; padding: 6px; border-radius: 8px; }
   .device-toolbar { height: 17px; }
   .device-toolbar span { font-size: 7px; }
   .phone-mockup { width: 27%; right: 1%; bottom: 18px; border-width: 4px; border-radius: 18px; }
   .phone-mockup::after { height: 8px; top: 3px; }
+  .hero-caption { max-width: none; margin: 18px 8px 0; }
+  .phone-tag { bottom: 6px; font-size: 11px; }
+  .project-composition.is-website { height: auto; margin: 0; }
   .expertise-strip { grid-template-columns: 1fr; gap: 18px; margin-top: 0; padding-block: 12px 30px; }
   .expertise-strip > div { display: grid; grid-template-columns: 105px 1fr; align-items: baseline; gap: 10px; padding-left: 15px; }
   .expertise-strip h2 { font-size: 15px; }

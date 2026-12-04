@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { categoryLabels, filterOptions, projects, stripProjects, thumbSrc, type ProjectFilter } from './data/projects'
+import { categoryLabels, filterOptions, projects, projectsByImportance, stripProjects, thumbSrc, type ProjectFilter } from './data/projects'
 import './portfolio.css'
 import OutputStats from './OutputStats'
 
@@ -278,9 +278,16 @@ function WebsiteCase() {
   )
 }
 
+// 完整案例庫預設只列前 8 案（依重要程度），其餘按「看全部」才展開；選了分類就列出該分類全部。
+const INDEX_PREVIEW = 8
+
 function ProjectIndex() {
   const [filter, setFilter] = useState<ProjectFilter>('all')
-  const visibleProjects = filter === 'all' ? projects : projects.filter(project => project.category === filter)
+  const [expanded, setExpanded] = useState(false)
+  const matched = filter === 'all' ? projectsByImportance : projectsByImportance.filter(project => project.category === filter)
+  const collapsed = filter === 'all' && !expanded && matched.length > INDEX_PREVIEW
+  // 收合的列用 hidden 藏起來而不是不輸出：預渲染的 HTML 要保留每一案的連結，爬蟲才走得到案例頁。
+  const visibleCount = collapsed ? INDEX_PREVIEW : matched.length
   const changeFilter = (nextFilter: ProjectFilter) => {
     if (nextFilter !== filter) {
       const resultsCount = nextFilter === 'all' ? projects.length : projects.filter(project => project.category === nextFilter).length
@@ -296,13 +303,16 @@ function ProjectIndex() {
             {option.label}<span aria-hidden="true">{option.value === 'all' ? projects.length : projects.filter(project => project.category === option.value).length}</span>
           </button>)}
         </div>
-        <p className="index-status" role="status">顯示 {visibleProjects.length} 個案例</p>
+        <p className="index-status" role="status">顯示 {visibleCount} / {matched.length} 個案例</p>
       </div>
       <div className="index-list">
-        {visibleProjects.map(project => <a className="index-row" key={project.slug} href={caseUrl(project.slug)} onClick={() => trackCaseClick(project.slug, 'index_list')}>
+        {matched.map((project, i) => <a className="index-row" key={project.slug} hidden={i >= visibleCount} href={caseUrl(project.slug)} onClick={() => trackCaseClick(project.slug, 'index_list')}>
           <h3>{project.title}</h3><span className="index-category">{categoryLabels[project.category]}</span><span className="index-proof">{project.proof}</span><ArrowUpRight size={20} aria-hidden="true" />
         </a>)}
       </div>
+      {filter === 'all' && matched.length > INDEX_PREVIEW && <button className="index-more" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {expanded ? '收合，只看前 8 個' : `看全部 ${matched.length} 個案例`}
+      </button>}
     </div>
   )
 }

@@ -335,9 +335,9 @@ export const projects: Project[] = [
 // 首頁完整案例庫上方那條產品縮圖的順序。14 個有示範影片的案例，縮圖由 scripts/build-thumbs.mjs
 // 從海報圖壓出來（06 與 11 沒錄，不在此列；21 也有影片，同樣由海報圖壓出）。19、20 沒有影片，
 // 縮圖是手動從截圖裁的（19 取本機 3D 園區畫面，20 取已打碼的 card.png），重跑 build-thumbs 不會覆蓋。
-// 依重要程度排序：先放首頁精選 6 案（src/data/showcase.json 的 featured，順序相同），
-// 再放已上線、有實際成效的案例，開發中的放最後。
-export const stripSlugs = [
+// 全站共用的重要程度排序：先放首頁精選 6 案（src/data/showcase.json 的 featured，順序相同），
+// 再放已上線、有實際成效的案例，開發中的放最後。縮圖條與完整案例庫都照這個順序。
+export const importanceOrder = [
   '01-summer-camp',
   '14-anniversary-find-four',
   '15-meta-ads-warroom',
@@ -347,15 +347,32 @@ export const stripSlugs = [
   '21-homepage-hero-video',
   '03-hotel-partner-system',
   '16-seo-analytics',
+  '22-workflow-monitoring',
+  '17-linegate-ticketing',
   '10-line-lucky-draw',
   '04-children-drawing-contest',
   '05-ticket-price-calculator',
+  '18-tourism-data-analysis',
+  '06-erp-automation-spider',
   '07-kuangsan-collaboration',
+  '11-mothersday-lottery',
   '02-payment-system',
   '08-pos-autoclicker',
   '12-webar-park-guide',
   '19-virtual-park-3d',
+  '23-nextcuppass',
+  '24-patrolcat',
+  '25-video-pipeline',
 ]
+
+// 有縮圖的案例才進縮圖條
+const stripSet = new Set([
+  '01-summer-camp', '14-anniversary-find-four', '15-meta-ads-warroom', '20-campaign-measurement',
+  '13-customer-service-automation', '09-jojozoocart', '21-homepage-hero-video', '03-hotel-partner-system',
+  '16-seo-analytics', '10-line-lucky-draw', '04-children-drawing-contest', '05-ticket-price-calculator',
+  '07-kuangsan-collaboration', '02-payment-system', '08-pos-autoclicker', '12-webar-park-guide', '19-virtual-park-3d',
+])
+export const stripSlugs = importanceOrder.filter(slug => stripSet.has(slug))
 
 const bySlug = new Map(projects.map(project => [project.slug, project]))
 
@@ -363,5 +380,9 @@ const bySlug = new Map(projects.map(project => [project.slug, project]))
 export const stripProjects = stripSlugs
   .map(slug => bySlug.get(slug))
   .filter((project): project is Project => Boolean(project))
+
+/** 完整案例庫用的順序；沒列在 importanceOrder 的新案例排在最後。 */
+const rank = (slug: string) => { const i = importanceOrder.indexOf(slug); return i === -1 ? importanceOrder.length : i }
+export const projectsByImportance = [...projects].sort((x, y) => rank(x.slug) - rank(y.slug))
 
 export const thumbSrc = (slug: string) => `/images/thumbs/${slug}.webp`

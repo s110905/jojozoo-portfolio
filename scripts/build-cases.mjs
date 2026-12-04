@@ -7,7 +7,7 @@
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { marked } from 'marked'
 import { videoHref, videoPath } from './lib/video-categories.mjs'
 
@@ -61,51 +61,62 @@ function parseBadge(url) {
   return { label, value, tone: BADGE_COLORS[color.toLowerCase()] ?? 'muted' }
 }
 
-// 標題與內文裡的表情符號拿掉；© ® ™ 也屬於 Extended_Pictographic，要保留。
-const stripEmoji = (s) => s.replace(/(?![©®™])\p{Extended_Pictographic}️?[ \t]?/gu, '')
+// 表情符號拿掉：含膚色、ZWJ 組合與國旗；© ® ™ 也屬於 Extended_Pictographic，要保留。
+const EMOJI = /(?![©®™])(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})*(?:‍\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})*)*)[ \t]?/gu
+const stripEmoji = (s) => s.replace(EMOJI, '')
 
-/** 從 markdown 抽出頁首要用的欄位，並回傳剩下的正文。 */
+/** 只處理一般文字與標題，程式碼區塊、行內程式碼與網址不動。 */
+function stripEmojiTokens(tokens) {
+  marked.walkTokens(tokens, (t) => {
+    if (t.type === 'text' && !t.tokens) t.text = stripEmoji(t.text)
+  })
+}
+
+const isBadgeLine = (t) =>
+  t.type === 'paragraph' && t.raw.trim().split(/\r?\n/).every((l) => /^!\[[^\]]*\]\(https:\/\/img\.shields\.io\//.test(l.trim()))
+const isBackLink = (t) => t.type === 'paragraph' && /^\[.*\]\(\.\.\/README\.md\)$/.test(t.raw.trim())
+
+/**
+ * 從 markdown 抽出頁首要用的欄位，並回傳剩下的正文 token。
+ * 用 marked 的 token 判斷，程式碼區塊裡的 # 或 > 不會被誤認。
+ * 副標（h3）與引言只認第一個 h2 之前的；沒有 h2 的文件不抽，避免把正文搬到頁首。
+ * 以前不分位置抓，01 夏令營頁尾的引言被抓到頁首。
+ */
 function extractFrontMatter(md) {
   const badges = []
   let title = ''
   let lead = ''
   let note = ''
-  // 副標與引言只認第一個 h2 之前的。以前不分位置抓，01 夏令營頁尾「成果證明」
-  // 的引言被抓到頁首，原段落變成空的。
-  let beforeFirstH2 = true
+  const body = []
 
-  const body = md
-    .split(/\r?\n/)
-    .filter((line) => {
-      if (line.startsWith('## ')) beforeFirstH2 = false
-      // 徽章列：整行都是 shields.io 圖片
-      if (/^!\[[^\]]*\]\(https:\/\/img\.shields\.io\//.test(line.trim())) {
-        for (const m of line.matchAll(/\((https:\/\/img\.shields\.io\/[^)]+)\)/g)) {
-          const badge = parseBadge(m[1])
-          if (badge) badges.push(badge)
-        }
-        return false
+  const tokens = marked.lexer(md)
+  const firstH2 = tokens.findIndex((t) => t.type === 'heading' && t.depth === 2)
+  for (const [i, t] of tokens.entries()) {
+    const inHeader = i < firstH2
+    if (isBadgeLine(t)) {
+      for (const m of t.raw.matchAll(/\((https:\/\/img\.shields\.io\/[^)]+)\)/g)) {
+        const badge = parseBadge(m[1])
+        if (badge) badges.push(badge)
       }
-      // 回作品集的導覽列由頁面模板自己提供
-      if (/^\[.*\]\(\.\.\/README\.md\)$/.test(line.trim())) return false
-      if (!title && line.startsWith('# ')) {
-        title = line.slice(2).trim()
-        return false
-      }
-      if (title && beforeFirstH2 && !lead && line.startsWith('### ')) {
-        lead = line.slice(4).trim()
-        return false
-      }
-      if (title && beforeFirstH2 && !note && line.startsWith('> ')) {
-        note = line.slice(2).trim()
-        return false
-      }
-      return true
-    })
-    .join('\n')
-    .trim()
-
-  return { title, lead, note, badges, body: stripEmoji(body) }
+      continue
+    }
+    // 回作品集的導覽列由頁面模板自己提供
+    if (isBackLink(t)) continue
+    if (t.type === 'space') { body.push(t); continue }
+    if (!title && t.type === 'heading' && t.depth === 1) { title = stripEmoji(t.text).trim(); continue }
+    if (inHeader && title && !lead && t.type === 'heading' && t.depth === 3) { lead = stripEmoji(t.text).trim(); continue }
+    if (inHeader && title && !note && t.type === 'blockquote' && t.tokens[0]?.type === 'paragraph') {
+      // 只取第一段當頁首引言，其餘段落留在正文
+      note = t.tokens[0].text.split(/\r?\n/).map((l) => l.trim()).join(' ').trim()
+      const rest = t.tokens.slice(1).filter((x) => x.type !== 'space')
+      if (rest.length) body.push({ ...t, tokens: rest })
+      continue
+    }
+    body.push(t)
+  }
+  body.links = tokens.links
+  stripEmojiTokens(body)
+  return { title, lead, note, badges, body }
 }
 
 // 案例頁頁首的標籤只留兩種：狀態（取 projects.ts 的中文狀態，跟首頁一致）與技術。
@@ -118,12 +129,10 @@ function headerChips(badges, status) {
   return chips
 }
 
-/** 從 projects.ts 讀出每個案例的中文狀態。只用簡單 regex，不在建置時編譯 TS。 */
+/** 狀態跟首頁讀同一份資料：projects.ts 經 SSR 建置後由 dist-ssr 匯出。 */
 async function readStatuses() {
-  const src = await readFile(join(ROOT, 'src', 'data', 'projects.ts'), 'utf8')
-  const map = {}
-  for (const m of src.matchAll(/slug: '([^']+)',[\s\S]*?status: '([^']+)'/g)) map[m[1]] = m[2]
-  return map
+  const { projects } = await import(pathToFileURL(join(ROOT, 'dist-ssr', 'entry-server.js')).href)
+  return Object.fromEntries(projects.map((p) => [p.slug, p.status]))
 }
 
 /** 把 HTML 依 h2 切段，方便隱藏、收合或刪掉空段落。 */
@@ -140,30 +149,98 @@ function sections(html) {
 }
 
 /**
- * 正文整理：刪空段落；有 case.json 時，依 hide 隱藏與上方摘要重複的段落、
- * 依 collapse 把技術細節收進 <details>，mermaid 原始碼由預先畫好的流程圖取代。
+ * 正文整理。有 case.json 時只留 keep 列出的段落（標題要完全相同），其餘內容已由上方
+ * 摘要、對照表與截圖涵蓋；collapse 列出的段落收進 <details>；有預畫流程圖時拿掉
+ * mermaid 原始碼。所有處理做完才刪空段落與只剩標題的 h3。
  */
 function arrangeProse(html, meta) {
-  const { head, items } = sections(html)
-  const matches = (list, title) => (list ?? []).some((k) => title.includes(k))
+  let { head, items } = sections(html)
+  if (meta?.keep) {
+    items = items.filter((s) => meta.keep.includes(s.title))
+    head = ''
+  }
   const out = items
-    .filter((s) => s.rest.replace(/<hr\s*\/?>/g, '').trim() !== '')
-    .filter((s) => !matches(meta?.hide, s.title))
     .map((s) => {
       let part = s.html
-      if (meta?.flow) part = part.replace(/<h3[^>]*>[^<]*架構[^<]*<\/h3>\s*<pre><code class="language-mermaid">[\s\S]*?<\/code><\/pre>/g, '')
-      if (matches(meta?.collapse, s.title)) {
-        return `<details class="case-details"><summary>${s.title}</summary>${part.replace(/^<h2[^>]*>[\s\S]*?<\/h2>/, '')}</details>`
-      }
-      return part
+      if (meta?.flow) part = part.replace(/<pre><code class="language-mermaid">[\s\S]*?<\/code><\/pre>\s*/g, '')
+      // 只比對單一個 h3（內文不得跨到下一個 h3），否則會從第一個 h3 一路吃到最後
+      part = part.replace(/<h3[^>]*>(?:(?!<\/?h3)[\s\S])*<\/h3>\s*(?=<h[23][ >]|$)/g, '')
+      const m = part.match(/^<h2[^>]*>([\s\S]*?)<\/h2>/)
+      return { title: s.title, html: part, inner: m ? m[1] : '', rest: m ? part.slice(m[0].length) : part }
     })
+    .filter((s) => s.rest.replace(/<hr\s*\/?>/g, '').trim() !== '')
+    .map((s) => meta?.collapse?.includes(s.title)
+      ? `<details class="case-details"><summary>${s.inner}</summary>${s.rest}</details>`
+      : s.html)
   return head + out.join('')
 }
 
 async function readCaseMeta(slug) {
   const file = join(ROOT, slug, 'case.json')
   if (!existsSync(file)) return null
-  return JSON.parse(await readFile(file, 'utf8'))
+  try {
+    return JSON.parse(await readFile(file, 'utf8'))
+  } catch (e) {
+    return { __error: `JSON 格式錯誤：${e.message}` }
+  }
+}
+
+const META_KEYS = ['summary', 'metrics', 'role', 'stage', 'links', 'footnote', 'chapters', 'beforeAfter', 'shots', 'flow', 'keep', 'collapse']
+// 數字卡只放實測與估算；功能規格（例如「QR 60 秒失效」）不是成果，寫在對照表或正文。
+const METRIC_KINDS = ['measured', 'estimate']
+
+/** 檢查 case.json；有錯就回傳錯誤清單，該頁退回純 README 版面，不讓整站建置失敗。 */
+function validateMeta(slug, meta, sectionTitles) {
+  if (meta.__error) return [meta.__error]
+  const errors = []
+  const str = (v) => typeof v === 'string' && v.trim() !== ''
+  const imgExists = (src) => existsSync(join(ROOT, 'public', 'images', 'cases', slug, src))
+  for (const k of Object.keys(meta)) if (!META_KEYS.includes(k)) errors.push(`不認得的欄位 ${k}`)
+  if (!str(meta.summary)) errors.push('缺 summary')
+  for (const k of ['role', 'stage', 'footnote']) if (meta[k] !== undefined && !str(meta[k])) errors.push(`${k} 必須是非空字串`)
+  for (const k of ['metrics', 'links', 'chapters', 'beforeAfter', 'shots', 'keep', 'collapse']) {
+    if (meta[k] !== undefined && !Array.isArray(meta[k])) { errors.push(`${k} 必須是陣列`); return errors }
+  }
+  const ids = new Set()
+  if ((meta.metrics ?? []).length > 3) errors.push('metrics 最多 3 個')
+  for (const [i, m] of (meta.metrics ?? []).entries()) {
+    for (const k of ['id', 'value', 'label', 'source']) if (!str(m[k])) errors.push(`metrics[${i}] 缺 ${k}`)
+    if (!METRIC_KINDS.includes(m.kind)) errors.push(`metrics[${i}].kind 只能是 ${METRIC_KINDS.join('/')}`)
+    if (ids.has(m.id)) errors.push(`metrics id 重複：${m.id}`)
+    ids.add(m.id)
+  }
+  for (const [i, l] of (meta.links ?? []).entries()) if (!str(l.label) || !/^https:\/\//.test(l.href ?? '')) errors.push(`links[${i}] 要有 label 與 https 網址`)
+  for (const [i, c] of (meta.chapters ?? []).entries()) if (!/^\d+:\d\d$/.test(c.t ?? '') || !str(c.label)) errors.push(`chapters[${i}] 格式應為 { t: "0:12", label }`)
+  for (const [i, r] of (meta.beforeAfter ?? []).entries()) for (const k of ['label', 'before', 'after']) if (!str(r[k])) errors.push(`beforeAfter[${i}] 缺 ${k}`)
+  for (const [i, sh] of (meta.shots ?? []).entries()) {
+    if (!str(sh.caption)) errors.push(`shots[${i}] 缺 caption`)
+    if (!str(sh.src) || !imgExists(sh.src)) errors.push(`shots[${i}] 圖檔不存在：${sh.src}`)
+  }
+  if (meta.flow) {
+    if (!str(meta.flow.src) || !imgExists(meta.flow.src)) errors.push(`flow 圖檔不存在：${meta.flow.src}`)
+    if (!Number.isFinite(meta.flow.width) || !Number.isFinite(meta.flow.height)) errors.push('flow 要有數字 width、height')
+    if (!str(meta.flow.caption)) errors.push('flow 缺 caption')
+  }
+  for (const t of meta.keep ?? []) if (!sectionTitles.includes(t)) errors.push(`keep 找不到段落「${t}」`)
+  for (const t of meta.collapse ?? []) if (meta.keep && !meta.keep.includes(t)) errors.push(`collapse「${t}」不在 keep 裡`)
+  return errors
+}
+
+/** 全站設定（src/data/showcase.json）引用的案例與數字都要存在，錯了直接讓建置失敗。 */
+async function validateShowcase(cases) {
+  const file = join(ROOT, 'src', 'data', 'showcase.json')
+  if (!existsSync(file)) return
+  const cfg = JSON.parse(await readFile(file, 'utf8'))
+  const bySlug = Object.fromEntries(cases.map((c) => [c.slug, c]))
+  const errors = []
+  for (const k of ['featured', 'representative']) {
+    for (const slug of cfg[k] ?? []) if (!bySlug[slug]) errors.push(`${k} 找不到案例 ${slug}`)
+  }
+  for (const ref of cfg.heroMetrics ?? []) {
+    const [slug, id] = ref.split('#')
+    if (!bySlug[slug]?.meta?.metrics?.some((m) => m.id === id)) errors.push(`heroMetrics 找不到 ${ref}`)
+  }
+  if (errors.length) throw new Error(`showcase.json：\n  ${errors.join('\n  ')}`)
 }
 
 /** 把 README 裡的相對連結改成站內路徑，外部連結補上 target。 */
@@ -249,7 +326,7 @@ function page({ title, description, canonical, ogImage, body, breadcrumb = [] })
 
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙</text></svg>" />
     <link rel="stylesheet" href="${CSS_HREF}" />
-    <link rel="stylesheet" href="/case.css?v=20261204-layout" />
+    <link rel="stylesheet" href="/case.css?v=20261204-keep" />
 
     <script type="application/ld+json">${jsonLd}</script>
 ${breadcrumbLd ? `    <script type="application/ld+json">${breadcrumbLd}</script>\n` : ''}    <script src="/ga.js" defer></script>
@@ -303,14 +380,23 @@ function summaryBlock(meta) {
   const metrics = (meta.metrics ?? []).slice(0, 3)
   const grid = metrics.length
     ? `<dl class="case-metrics">${metrics
-        .map((m) => `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd>${m.note ? `<p>${esc(m.note)}</p>` : ''}</div>`)
+        .map((m) => {
+          const note = [m.note, m.kind === 'estimate' ? '估算' : ''].filter(Boolean).join('・')
+          return `<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd>${note ? `<p>${esc(note)}</p>` : ''}</div>`
+        })
         .join('')}</dl>`
     : ''
   const role = meta.role ? `<p class="case-role"><strong>我負責</strong>${esc(meta.role)}</p>` : ''
+  const stage = meta.stage ? `<p class="case-role"><strong>目前階段</strong>${esc(meta.stage)}</p>` : ''
+  const links = (meta.links ?? []).length
+    ? `<p class="case-links">${meta.links.map((l) => `<a target="_blank" rel="noreferrer" href="${esc(l.href)}">${esc(l.label)} <span aria-hidden="true">↗</span></a>`).join('')}</p>`
+    : ''
   return `        <section class="case-summary" aria-label="30 秒看懂">
           <p class="case-summary-text">${esc(meta.summary)}</p>
           ${grid}
+          ${stage}
           ${role}
+          ${links}
         </section>
 `
 }
@@ -369,7 +455,8 @@ function caseBody({ index, total, title, lead, note, chips: chipList, content, s
         ${lead && !meta?.summary ? `<p class="case-lead">${esc(lead)}</p>` : ''}
         ${chips}
 ${meta?.summary ? summaryBlock(meta) : note ? `        <p class="case-note">${marked.parseInline(stripEmoji(note))}</p>\n` : ''}${demoBlock(slug, meta?.chapters)}${beforeAfterBlock(meta?.beforeAfter)}${shotsBlock(slug, meta?.shots)}${flowBlock(slug, meta?.flow)}        <article class="prose">
-${content}
+${content}${meta?.footnote ? `
+<p class="case-footnote">${esc(meta.footnote)}</p>` : ''}
         </article>
         <section class="case-contact" aria-labelledby="case-contact-title">
           <p class="eyebrow">下一步</p>
@@ -422,8 +509,19 @@ async function main() {
   const cases = []
   for (const slug of slugs) {
     const md = await readFile(join(ROOT, slug, 'README.md'), 'utf8')
-    cases.push({ slug, md, meta: await readCaseMeta(slug), ...extractFrontMatter(md) })
+    const front = extractFrontMatter(md)
+    let meta = await readCaseMeta(slug)
+    if (meta) {
+      const titles = sections(rewriteLinks(marked.parser(front.body), slug)).items.map((s) => s.title)
+      const errors = validateMeta(slug, meta, titles)
+      if (errors.length) {
+        console.warn(`[case.json] ${slug} 有錯，這頁先用純 README 版面：\n  ${errors.join('\n  ')}`)
+        meta = null
+      }
+    }
+    cases.push({ slug, md, meta, ...front })
   }
+  await validateShowcase(cases)
 
   // 首頁的內容來自 React 元件與案例資料，所以看 src/ 與 index.html
   const urls = [
@@ -433,7 +531,7 @@ async function main() {
   for (const [i, item] of cases.entries()) {
     const { slug, title, lead, note, badges, body, meta } = item
     // 章節目錄拿掉了：摘要、對照與截圖移到前面後，正文變短，技術細節也收合了。
-    const content = arrangeProse(rewriteLinks(marked.parse(body), slug), meta)
+    const content = arrangeProse(rewriteLinks(marked.parser(body), slug), meta)
     const chips = headerChips(badges, statuses[slug])
     const ogImage = existsSync(join(ROOT, 'public/images/cases', slug, 'og.jpg'))
       ? `${SITE}/images/cases/${slug}/og.jpg`
@@ -469,7 +567,7 @@ async function main() {
       const sub = kebab(file.replace(/\.md$/, ''))
       const raw = await readFile(join(ROOT, slug, file), 'utf8')
       const front = extractFrontMatter(raw)
-      const subParsed = rewriteLinks(marked.parse(front.body), slug)
+      const subParsed = rewriteLinks(marked.parser(front.body), slug)
       const subToc = withToc(subParsed)
       const subCanonical = `${SITE}/case/${slug}/${sub}/`
       const subHtml = page({

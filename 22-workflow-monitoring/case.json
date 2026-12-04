@@ -1,16 +1,16 @@
 {
   "summary": "排程器顯示「成功」不代表工作有做完。把報表、備份與監控排程收進每天一封健康報告，備份推上遠端前先擋下敏感檔案。",
   "metrics": [
-    { "value": "28 個", "label": "每天檢查的啟用中排程" },
-    { "value": "3 個", "label": "第一次執行就找出的失敗排程" },
-    { "value": "2 起", "label": "備份前攔下的外洩風險" }
+    { "id": "jobs-checked", "value": "28 個", "label": "每天檢查的啟用中排程", "kind": "measured", "period": "健康報告首次執行", "source": "22-workflow-monitoring/README.md 結果" },
+    { "id": "failures-found", "value": "3 個", "label": "第一次執行就找出的失敗排程", "kind": "measured", "period": "健康報告首次執行", "source": "22-workflow-monitoring/README.md 結果" },
+    { "id": "pushes-blocked", "value": "2 次", "label": "備份前攔下含敏感檔的推送", "kind": "measured", "period": "首次建立備份庫", "source": "22-workflow-monitoring/README.md 結果" }
   ],
-  "role": "決定哪些排程需要監控、告警門檻與備份排除清單。AI 協助撰寫腳本與盤點排程。",
+  "role": "決定監控範圍、告警門檻與備份排除清單，並寫成排程腳本；AI 用來加速撰寫與盤點。",
   "beforeAfter": [
     { "label": "監控", "before": "只看排程器的「上次執行結果」，一支監控停擺 41 天沒人發現", "after": "每天早上一封健康報告，失敗項目標在最前面" },
     { "label": "網路不穩", "before": "一斷線就回報失敗，告警被當成雜訊", "after": "連線類工作先重試兩次再判定" },
     { "label": "備份", "before": "整包推上遠端，金鑰可能跟著出去", "after": "推送前先排除金鑰、環境設定檔與登入資料" }
   ],
-  "hide": ["問題", "結果"],
+  "keep": ["限制", "技術與協作"],
   "collapse": ["技術與協作"]
 }

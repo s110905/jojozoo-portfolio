@@ -162,15 +162,15 @@ export const projects: Project[] = [
     title: '夏令營一站式報名系統',
     category: 'operations',
     status: '已上線',
-    proof: '23 個梯次在 1 小時內完成報名',
+    proof: '23 個梯次線上報名，送出就扣名額不超賣',
     problem: '熱門梯次容易超賣，報名資料與匯款確認分散。',
     solution: '把選梯次、即時名額、報名與財務對帳整合在同一流程。',
-    result: '23 個梯次在 1 小時內完成報名。',
+    result: '23 個梯次的報名與匯款回報都在線上完成，送出當下就扣名額，沒有再發生超賣或重複收費。',
     image: { src: '/images/cases/01-summer-camp/result.webp', width: 1400, height: 788 },
     featured: true,
     metrics: [
       { value: '23', label: '個梯次' },
-      { value: '1 hr', label: '完成報名' },
+      { value: '0', label: '超賣與重複收費' },
     ],
   },
   {

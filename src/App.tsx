@@ -254,7 +254,7 @@ function AdvertisingCase() {
         <p className="advertising-description"><a className="advertising-contact" href="/reports/ads/#services">廣告代操｜月費合作・短期活動檔期 <ArrowRight size={18} aria-hidden="true" /></a></p>
         <div className="advertising-actions">
           <a className="portfolio-button" href="/reports/ads/" onClick={() => trackCaseClick('15-meta-ads-warroom', 'featured_card')}>查看完整投放案例 <ArrowUpRight size={18} aria-hidden="true" /></a>
-          <a className="advertising-contact" href="mailto:s110905toyo@gmail.com?subject=Meta%20%E5%BB%A3%E5%91%8A%E5%90%88%E4%BD%9C%E8%AB%AE%E8%A9%A2">洽談廣告合作 <ArrowRight size={18} aria-hidden="true" /></a>
+          <a className="advertising-contact" href="mailto:s110905toyo@gmail.com?subject=%E5%BB%A3%E5%91%8A%E5%90%88%E4%BD%9C%E8%AB%AE%E8%A9%A2">洽談廣告合作 <ArrowRight size={18} aria-hidden="true" /></a>
         </div>
       </div>
       <div className="advertising-results">

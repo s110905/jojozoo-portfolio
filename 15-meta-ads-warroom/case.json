@@ -5,6 +5,7 @@
     { "id": "sep-lpv", "value": "7,451 次", "label": "整月到站次數", "kind": "measured", "period": "2026 年 9 月整月", "source": "src/data/projects.ts；src/App.tsx 廣告區塊" },
     { "id": "sep-cost", "value": "約 NT$2.52", "label": "每次到站成本", "kind": "measured", "period": "2026 年 9 月整月", "source": "src/data/projects.ts；src/App.tsx 廣告區塊" }
   ],
+  "links": [{ "label": "完整投放案例與代操方案（Meta 與 Google Ads）", "href": "/reports/ads/" }],
   "role": "廣告檔期與素材規劃、追蹤規範、戰情室與上線檢查腳本開發，以及投放後的成效判讀；AI 用來整理素材變體、檢查追蹤規格與產生報表，預算與上線節點由我決定。",
   "beforeAfter": [
     { "label": "素材版本", "before": "不知道哪則素材對應哪個受眾與優惠", "after": "依親子、學生、情侶與暖受眾管理文案與素材矩陣" },

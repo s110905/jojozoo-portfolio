@@ -209,7 +209,7 @@ function validateMeta(slug, meta, sectionTitles) {
     if (ids.has(m.id)) errors.push(`metrics id 重複：${m.id}`)
     ids.add(m.id)
   }
-  for (const [i, l] of (meta.links ?? []).entries()) if (!str(l.label) || !/^https:\/\//.test(l.href ?? '')) errors.push(`links[${i}] 要有 label 與 https 網址`)
+  for (const [i, l] of (meta.links ?? []).entries()) if (!str(l.label) || !/^(https:\/\/|\/(?!\/))/.test(l.href ?? '')) errors.push(`links[${i}] 要有 label 與 https 網址或站內路徑`)
   for (const [i, c] of (meta.chapters ?? []).entries()) if (!/^\d+:\d\d$/.test(c.t ?? '') || !str(c.label)) errors.push(`chapters[${i}] 格式應為 { t: "0:12", label }`)
   for (const [i, r] of (meta.beforeAfter ?? []).entries()) for (const k of ['label', 'before', 'after']) if (!str(r[k])) errors.push(`beforeAfter[${i}] 缺 ${k}`)
   for (const [i, sh] of (meta.shots ?? []).entries()) {
@@ -389,7 +389,10 @@ function summaryBlock(meta) {
   const role = meta.role ? `<p class="case-role"><strong>我負責</strong>${esc(meta.role)}</p>` : ''
   const stage = meta.stage ? `<p class="case-role"><strong>目前階段</strong>${esc(meta.stage)}</p>` : ''
   const links = (meta.links ?? []).length
-    ? `<p class="case-links">${meta.links.map((l) => `<a target="_blank" rel="noreferrer" href="${esc(l.href)}">${esc(l.label)} <span aria-hidden="true">↗</span></a>`).join('')}</p>`
+    ? `<p class="case-links">${meta.links.map((l) => l.href.startsWith('/')
+        // 站內頁面（例如 /reports/ads/）同分頁開，外部網址才開新分頁
+        ? `<a href="${esc(l.href)}">${esc(l.label)} <span aria-hidden="true">→</span></a>`
+        : `<a target="_blank" rel="noreferrer" href="${esc(l.href)}">${esc(l.label)} <span aria-hidden="true">↗</span></a>`).join('')}</p>`
     : ''
   return `        <section class="case-summary" aria-label="30 秒看懂">
           <p class="case-summary-text">${esc(meta.summary)}</p>
@@ -598,6 +601,9 @@ ${subToc.html}
       console.log(`case/${slug}/${sub}/`.padEnd(40), `${(subHtml.length / 1024).toFixed(0)} KB`)
     }
   }
+
+  // 廣告投放報告頁是 public/ 下的靜態頁，不經過案例模板，手動列入
+  urls.push({ loc: `${SITE}/reports/ads/`, priority: '0.7', lastmod: lastModified('public/reports/ads') })
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

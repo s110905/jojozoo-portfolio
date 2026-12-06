@@ -110,4 +110,12 @@ for (const directory of caseDirectories) {
   assert.doesNotMatch(html, /\sonclick=/i, `${directory.name} 不得產生 inline onclick`)
 }
 
+// 廣告投放報告頁是 public/ 下的靜態頁，不經過案例模板，另外檢查 GA 與聯絡事件
+const reportHtml = await readFile(join(root, 'dist', 'reports', 'ads', 'index.html'), 'utf8')
+assert.match(reportHtml, /<script src="\/ga\.js" defer><\/script>/, '報告頁應載入 /ga.js')
+assert.equal((reportHtml.match(/data-ga-event="contact_click"/g) ?? []).length, 1, '報告頁應有且只有一個聯絡 CTA')
+assert.match(reportHtml, /data-ga-entry-point="case_cta"/)
+assert.match(reportHtml, /data-ga-case-slug="\d{2}-[a-z0-9-]+"/)
+assert.doesNotMatch(reportHtml, /\sonclick=/i, '報告頁不得有 inline onclick')
+
 console.log('analytics contract: PASS')

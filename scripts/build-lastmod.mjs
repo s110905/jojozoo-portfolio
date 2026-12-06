@@ -25,7 +25,7 @@ const gitDate = async (path) => {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null
 }
 
-const paths = ['src', 'index.html']
+const paths = ['src', 'index.html', 'public/reports/ads']
 const slugs = (await readdir(ROOT, { withFileTypes: true }))
   .filter((e) => e.isDirectory() && CASE_DIR.test(e.name))
   .map((e) => e.name)

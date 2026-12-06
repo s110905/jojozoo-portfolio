@@ -1,16 +1,49 @@
 {
-  "summary": "排程器顯示「成功」不代表工作有做完。把報表、備份與監控排程收進每天一封健康報告，備份推上遠端前先擋下敏感檔案。",
+  "summary": "電腦上跑著報表、備份、監控等自動工作，顯示「成功」不代表真的做完。現在每天早上一封健康報告，哪個壞了排第一個；備份上傳前，先把密碼和金鑰擋下來。",
   "metrics": [
-    { "id": "jobs-checked", "value": "28 個", "label": "每天檢查的啟用中排程", "kind": "measured", "period": "健康報告首次執行", "source": "22-workflow-monitoring/README.md 結果" },
-    { "id": "failures-found", "value": "3 個", "label": "第一次執行就找出的失敗排程", "kind": "measured", "period": "健康報告首次執行", "source": "22-workflow-monitoring/README.md 結果" },
-    { "id": "pushes-blocked", "value": "2 次", "label": "備份前攔下含敏感檔的推送", "kind": "measured", "period": "首次建立備份庫", "source": "22-workflow-monitoring/README.md 結果" }
+    {
+      "id": "jobs-checked",
+      "value": "28 個",
+      "label": "每天自動檢查的工作",
+      "kind": "measured",
+      "period": "健康報告首次執行",
+      "source": "22-workflow-monitoring/README.md 結果"
+    },
+    {
+      "id": "failures-found",
+      "value": "3 個",
+      "label": "第一次檢查就抓出的故障工作",
+      "kind": "measured",
+      "period": "健康報告首次執行",
+      "source": "22-workflow-monitoring/README.md 結果"
+    },
+    {
+      "id": "pushes-blocked",
+      "value": "2 次",
+      "label": "備份時攔下夾帶密碼檔的上傳",
+      "kind": "measured",
+      "period": "首次建立備份庫",
+      "source": "22-workflow-monitoring/README.md 結果"
+    }
   ],
-  "role": "決定監控範圍、告警門檻與備份排除清單，並寫成排程腳本；AI 用來加速撰寫與盤點。",
+  "role": "決定要盯哪些工作、什麼情況要警告、哪些檔案不准備份出去，並寫成自動執行的程式。AI 幫忙撰寫與盤點。",
   "beforeAfter": [
-    { "label": "監控", "before": "只看排程器的「上次執行結果」，一支監控停擺 41 天沒人發現", "after": "每天早上一封健康報告，失敗項目標在最前面" },
-    { "label": "網路不穩", "before": "一斷線就回報失敗，告警被當成雜訊", "after": "連線類工作先重試兩次再判定" },
-    { "label": "備份", "before": "整包推上遠端，金鑰可能跟著出去", "after": "推送前先排除金鑰、環境設定檔與登入資料" }
+    {
+      "label": "有沒有壞",
+      "before": "只看「上次執行結果」，一支監控停了 41 天都沒人發現",
+      "after": "每天早上一封健康報告，壞掉的排在最前面"
+    },
+    {
+      "label": "假警報",
+      "before": "網路一抖就報失敗，警告多到大家不看",
+      "after": "連線問題先自動重試兩次，真的失敗才通知"
+    },
+    {
+      "label": "備份外洩",
+      "before": "整包上傳，密碼和金鑰可能一起被傳出去",
+      "after": "上傳前先排除金鑰、設定檔和登入資料"
+    }
   ],
-  "keep": ["限制", "技術與協作"],
-  "collapse": ["技術與協作"]
+  "keep": [],
+  "collapse": []
 }

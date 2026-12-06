@@ -1,58 +1,36 @@
 {
-  "summary": "每天自動登入三個平台下載報表，去重整理後寫進 Google Sheet，早上就能看到前一天的營收；平台異常時會寄出錯誤截圖。",
+  "summary": "每天自動登入三個平台下載報表，整理好寫進 Google 試算表。早上一打開就看得到前一天的營收；平台出狀況時自動寄信，附上錯誤畫面。",
   "metrics": [
     {
       "id": "runs",
       "value": "400+ 次",
-      "label": "累計執行任務",
+      "label": "累計自動執行",
       "kind": "measured",
       "source": "06-erp-automation-spider/README.md 核心優勢；src/data/projects.ts"
     },
     {
       "id": "rows",
       "value": "20,000+ 筆",
-      "label": "管理的營收資料",
+      "label": "自動整理的營收資料",
       "kind": "measured",
       "source": "06-erp-automation-spider/README.md 量化成果與 ROI"
     },
     {
       "id": "diff",
       "value": "0 差異",
-      "label": "月報頁與原表逐格比對（1–10 月）",
+      "label": "月報頁與原表逐格核對（1–10 月）",
       "note": "9 月 117 列",
       "kind": "measured",
       "period": "2026 年 10 月",
       "source": "06-erp-automation-spider/README.md 2026 年 10 月：月報頁產生器"
     }
   ],
-  "role": "整合流程設計、爬取與清洗程式開發、排程與異常通知，以及上線維護；AI 用來加速寫程式與除錯。",
+  "role": "規劃整合流程、寫自動抓資料和整理的程式、設定排程與異常通知，並持續維護；AI 幫我寫得更快。",
   "beforeAfter": [
-    {
-      "label": "下載報表",
-      "before": "每天手動登入三個平台下載並整理報表，約需 2 小時",
-      "after": "排程自動採集，遇到驗證碼與網路問題會自動重試"
-    },
-    {
-      "label": "資料延遲",
-      "before": "依賴人工處理，數據常落後一天",
-      "after": "每日自動排程，早上即可查看前一天數據"
-    },
-    {
-      "label": "結帳延遲",
-      "before": "平台結帳延遲造成資料缺口",
-      "after": "往前回補 7 天，自動補齊缺漏"
-    },
-    {
-      "label": "重複與格式",
-      "before": "大量複製貼上，容易出現數值與格式錯誤",
-      "after": "以 Upsert 邏輯去重，異常時 Gmail 通知並附錯誤截圖"
-    }
+    { "label": "下載報表", "before": "每天手動登入三個平台下載、整理報表，約要 2 小時", "after": "排程自動抓好，遇到驗證碼或網路不穩會自己重試" },
+    { "label": "資料延遲", "before": "靠人工處理，數字常晚一天", "after": "每天自動跑，早上就看得到前一天的數字" },
+    { "label": "結帳延遲", "before": "平台晚結帳，資料就缺一塊", "after": "每次往前補抓 7 天，缺的自動補齊" },
+    { "label": "重複與格式", "before": "大量複製貼上，數字和格式很容易出錯", "after": "重複資料自動去掉；出問題時寄信通知並附錯誤截圖" }
   ],
-  "keep": [
-    "2026 年 10 月：月報頁產生器",
-    "5. 技術架構 (Technical Architecture)"
-  ],
-  "collapse": [
-    "5. 技術架構 (Technical Architecture)"
-  ]
+  "keep": ["2026 年 10 月：月報頁產生器"]
 }

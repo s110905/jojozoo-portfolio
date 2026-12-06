@@ -54,8 +54,8 @@ const trackContactClick = (entryPoint: ContactEntryPoint) => {
 const steps = [
   ['看見問題', '先到現場看誰在等、哪一步要人工對。'],
   ['整理流程', '把角色、資料和例外情況寫清楚再動工。'],
-  ['協作建置', 'AI 加速寫程式，規則與架構由我決定。'],
-  ['持續驗證', '上線後看數字和現場回報，不對就改。'],
+  ['動手做出來', 'AI 讓開發快好幾倍，規則由我把關。'],
+  ['上線顧到好', '上線後盯數字、聽現場，哪裡不順馬上改。'],
 ]
 
 // 「關於」區塊的廣告經歷。只放平台、檔期、分工與判讀方式；金額與成效數字只引用
@@ -63,8 +63,8 @@ const steps = [
 const adExperience = [
   ['平台', 'Meta（Facebook／Instagram）與 Google Ads（YouTube 影片）。'],
   ['檔期', '2026 年 9 月周年慶、10 月國慶與萬聖、11 月雙 11，以及每月常態曝光。'],
-  ['負責範圍', '文案、靜態圖與直式影片素材，受眾與預算配置，GTM／GA4／Pixel 追蹤設定，上線前檢查與每日成效判讀。'],
-  ['做法', '廣告先以暫停狀態建立，讀回設定無誤才啟用；花費、到站與官網行為集中在自建的戰情室判讀。沒有訂單資料時不報 ROAS。'],
+  ['負責範圍', '文案、圖片和直式影片素材，找對的人、分好預算，網站追蹤設定，上線前檢查到每天看成效，一手包辦。'],
+  ['做法', '廣告先建好不上線，確認設定沒錯才開跑；花多少、帶來多少人、進官網做了什麼，全集中在自己做的戰情室每天看。沒有訂單資料，就不亂報投資報酬率。'],
 ]
 
 function Header() {
@@ -226,8 +226,8 @@ function Hero() {
     <section className="portfolio-hero page-width" id="top" aria-labelledby="intro-title">
       <div className="hero-stage">
         <div className="intro-copy">
-          <h1 id="intro-title">把想法，<br />做成真的能用的產品。</h1>
-          <p>行銷企劃出身，把廣告量測和現場營運做成系統：<br />自己做、自己投、自己驗收。</p>
+          <h1 id="intro-title">卡住的流程，<br />我把它變成自己會跑。</h1>
+          <p>行銷企劃出身。從投廣告把客人帶進來，<br />到報名、售票、核銷、對帳，一條龍自己做到好。</p>
           <div className="hero-actions">
             <a className="portfolio-button" href="#work">探索我的作品 <ArrowRight size={19} aria-hidden="true" /></a>
             <a className="portfolio-button portfolio-button-secondary" href={contactHref} onClick={() => trackContactClick('hero_cta')}>聊聊你的需求 <ArrowUpRight size={19} aria-hidden="true" /></a>
@@ -236,9 +236,9 @@ function Hero() {
         <HeroShowcase />
       </div>
       <div className="expertise-strip">
-        <div><h2>行銷科技</h2><p>廣告追蹤、活動來源量測、GA4 判讀。</p></div>
-        <div><h2>營運系統</h2><p>報名、核銷、租借、請款，上線給現場每天用。</p></div>
-        <div><h2>自動化與 AI</h2><p>AI 客服草稿、排程監控，最後決定留給人。</p></div>
+        <div><h2>廣告與成效</h2><p>錢花在哪、客人從哪來，一眼看清楚。</p></div>
+        <div><h2>營運系統</h2><p>報名、售票、核銷、請款，現場每天都在用。</p></div>
+        <div><h2>自動化與 AI</h2><p>重複的雜事交給機器，關鍵決定留給人。</p></div>
       </div>
     </section>
   )
@@ -250,7 +250,7 @@ function AdvertisingCase() {
       <div className="advertising-copy">
         <p className="advertising-eyebrow">廣告投放實績 · Meta 與 Google Ads</p>
         <h3 id="advertising-case-title">廣告代操</h3>
-        <p className="advertising-description">為九九峰動物樂園規劃 Facebook／Instagram 活動廣告與 YouTube 影片廣告，從文案與素材整理、受眾與預算配置，到網站追蹤與成效判讀。</p>
+        <p className="advertising-description">為九九峰動物樂園規劃 Facebook／Instagram 活動廣告與 YouTube 影片廣告，從文案、素材、找對的人、分配預算，到算清楚每一塊錢換到什麼，全部一手包辦。</p>
         <p className="advertising-description"><a className="advertising-contact" href="/reports/ads/#services">廣告代操｜月費合作・短期活動檔期 <ArrowRight size={18} aria-hidden="true" /></a></p>
         <div className="advertising-actions">
           <a className="portfolio-button" href="/reports/ads/" onClick={() => trackCaseClick('15-meta-ads-warroom', 'featured_card')}>查看完整投放案例 <ArrowUpRight size={18} aria-hidden="true" /></a>
@@ -262,15 +262,15 @@ function AdvertisingCase() {
         <dl className="advertising-metrics">
           <div><dt>廣告花費</dt><dd><span>NT$</span> 18,788</dd></div>
           <div><dt>到站次數</dt><dd>7,451 <span>次</span></dd></div>
-          <div><dt>平均每次到站成本</dt><dd><span>約 NT$</span> 2.52</dd></div>
+          <div><dt>每帶一次到站只花</dt><dd><span>約 NT$</span> 2.52</dd></div>
         </dl>
-        <p className="advertising-note">到站為 Meta 記錄的連結頁面瀏覽次數，非不重複人數。本案例未含訂單與營收資料。</p>
+        <p className="advertising-note">到站次數以 Meta 記錄的頁面瀏覽計算，不是不重複人數；不含訂單與營收。</p>
       </div>
       <div className="advertising-measure">
         <div className="advertising-measure-copy">
           <p className="advertising-eyebrow">成效量測機制</p>
           <h4>沒有訂單資料，也看得出人從哪個入口來</h4>
-          <p>來源跟著 LINE 登記走到現場報到，或在現場直接問來源。兩檔活動實測。</p>
+          <p>售票平台不給訂單資料，照樣算得出廣告帶來多少人：從 LINE 登記一路追到現場報到，再加上現場直接問。兩檔活動實測。</p>
         </div>
         <dl className="advertising-measure-stats">
           <div><dt>活動登記來自廣告入口</dt><dd>33.3%</dd></div>
@@ -282,12 +282,12 @@ function AdvertisingCase() {
       <div className="advertising-measure">
         <div className="advertising-measure-copy">
           <p className="advertising-eyebrow">Google Ads · YouTube 影片廣告 · 2026 年 11 月起</p>
-          <h4>觸及型影片，看曝光與觀看，不拿轉換數當成效</h4>
-          <p>直式影片分 6 秒與 24 秒兩版做常態曝光，花費與觀看資料接進同一個戰情室判讀。</p>
+          <h4>影片廣告看的是多少人看到、看下去，不灌水成效</h4>
+          <p>直式影片分 6 秒與 24 秒兩版長期曝光，花費和觀看數字每天集中在戰情室檢查。</p>
         </div>
         <ul className="advertising-points">
-          <li><strong>兩版分開評估、放在同一個活動</strong>6 秒版看千次曝光成本與觸及，24 秒版看觀看率；日預算小，拆開會分散系統學習。</li>
-          <li><strong>地區報表先訂門檻再縮範圍</strong>各行政區的觀看率對照 GA4 進站城市；第一次跑完沒有地區達到排除門檻，先不縮小投放範圍。</li>
+          <li><strong>短版、長版各看各的成績</strong>6 秒版看用多少錢讓多少人看到，24 秒版看多少人願意看下去；預算不大，所以放在同一檔一起跑，不拆散。</li>
+          <li><strong>先定標準，再決定砍哪個地區</strong>各地區的觀看表現對照實際上官網的城市；第一輪沒有地區差到要排除，範圍先不縮。</li>
         </ul>
         <a className="portfolio-button portfolio-button-secondary" href={caseUrl('15-meta-ads-warroom')} onClick={() => trackCaseClick('15-meta-ads-warroom', 'featured_card')}>看戰情室怎麼判讀 <ArrowRight size={18} aria-hidden="true" /></a>
       </div>
@@ -313,13 +313,13 @@ function WebsiteCase() {
       <div className="website-copy">
         <p className="advertising-eyebrow">官網改版實績 · 2026 年 11 月</p>
         <h3 id="website-case-title">官網首頁影片大圖</h3>
-        <p className="advertising-description">把九九峰動物樂園官網首頁的空拍圖換成大嘴鳥飛入的短影片，等鳥停穩，標題與優惠卡才淡入。換成影片的同時把載入速度壓下來，影片出狀況時文字照樣出現。</p>
+        <p className="advertising-description">九九峰動物樂園官網首頁原本只有一張空拍照。換成大嘴鳥飛進畫面的短影片，鳥一停穩，標題和優惠跟著登場。畫面變生動了，手機開啟速度還壓在 2.4 秒左右；就算影片出狀況，文字照樣出現。</p>
         <dl className="website-stats">
-          <div><dt>手機慢速 4G LCP</dt><dd>2.4 <span>秒</span></dd></div>
-          <div><dt>桌機 LCP</dt><dd>0.57 <span>秒</span></dd></div>
-          <div><dt>版面位移 CLS</dt><dd>0</dd></div>
+          <div><dt>手機慢速網路，主畫面出現</dt><dd>2.4 <span>秒</span></dd></div>
+          <div><dt>電腦，主畫面出現</dt><dd>0.57 <span>秒</span></dd></div>
+          <div><dt>載入時畫面跳動</dt><dd>0</dd></div>
         </dl>
-        <p className="advertising-note">改版當天以未登入、停用快取的 Chrome 實測；手機慢速 4G 修正前為 9.9 秒。畫面中的大嘴鳥為 AI 生成。</p>
+        <p className="advertising-note">改版當天實測；調整前手機要 9.9 秒。畫面中的大嘴鳥為 AI 生成。</p>
         <div className="advertising-actions">
           <a className="portfolio-button" href={caseUrl('21-homepage-hero-video')} onClick={() => trackCaseClick('21-homepage-hero-video', 'featured_card')}>看改版怎麼做 <ArrowRight size={18} aria-hidden="true" /></a>
           <a className="advertising-contact" href="https://www.jojozoopark.com/" target="_blank" rel="noopener">看正式網站 <ArrowUpRight size={18} aria-hidden="true" /></a>
@@ -376,7 +376,7 @@ function About() {
           <div className="about-text">
             <p>我的起點是行銷企劃。每天在現場看見報名、核銷、對帳、客服與報表的摩擦，於是開始用技術逐一解決。</p>
             <p>行銷這一端我也自己下場：為九九峰動物樂園操作 Meta 與 YouTube 廣告，從素材、受眾、追蹤到成效判讀一手處理，所以做系統時知道流量從哪裡來、該量什麼。</p>
-            <p>現在，我專注在商業與技術之間，把模糊需求轉成能落地的 MarTech 與自動化產品。AI 加速執行，問題定義、架構判斷與驗證責任在我。</p>
+            <p>你只要說出哪裡卡住，我把它變成每天用得上的工具。AI 讓我做得更快，但要解什麼問題、怎麼做、做完對不對，由我負責到底。</p>
           </div>
         </div>
         <div className="about-ads">
@@ -413,7 +413,7 @@ export default function App() {
         <OutputStats />
         <About />
         <section className="portfolio-contact" id="contact">
-          <div className="page-width"><h2>有想改善的流程，寄信給我。</h2><a href={contactHref} onClick={() => trackContactClick('contact_section')}>s110905toyo@gmail.com <ArrowUpRight aria-hidden="true" /></a></div>
+          <div className="page-width"><h2>哪裡卡住了？寄信給我。</h2><a href={contactHref} onClick={() => trackContactClick('contact_section')}>s110905toyo@gmail.com <ArrowUpRight aria-hidden="true" /></a></div>
         </section>
       </main>
       <footer className="portfolio-footer page-width"><a className="wordmark" href="#top">Toyo Chang</a><span>© {new Date().getFullYear()} Toyo Chang</span></footer>

@@ -1,32 +1,30 @@
 {
-  "summary": "夏令營報名從 Google 表單改成自建系統：送出當下就扣名額，不再超賣；家長在同一頁完成報名、匯款回報與進度查詢。",
+  "summary": "夏令營報名從 Google 表單搬到自己做的報名網站。家長按下送出那一刻名額就扣掉，熱門梯次不再超賣；報名、匯款回報、查進度，在同一個網站就能做完。",
   "metrics": [
-    { "id": "remit-confirm", "value": "1 小時內", "label": "匯款確認時間", "note": "原本 2–3 天", "kind": "measured", "period": "2026 夏令營報名期", "source": "README.md 營運影響；01-summer-camp/README.md 營運痛點" },
+    { "id": "remit-confirm", "value": "1 小時內", "label": "匯款確認時間", "note": "原本要等 2–3 天", "kind": "measured", "period": "2026 夏令營報名期", "source": "README.md 營運影響；01-summer-camp/README.md 營運痛點" },
     { "id": "zero-oversell", "value": "0 件", "label": "23 個梯次的超賣或重複收費", "kind": "measured", "period": "2026 夏令營報名期", "source": "01-summer-camp/README.md 技術挑戰與解決方案" }
   ],
-  "role": "流程設計、前後台開發與上線維護。名額、候補與對帳規則由我訂，AI 用來加速寫程式與除錯。",
+  "role": "報名怎麼走、名額和候補怎麼算、匯款怎麼對，都由我規劃，網站從前台到後台一手做到上線。AI 幫我寫得更快，規則由我決定。",
   "links": [{ "label": "正式網站", "href": "https://www.jojozoopark.com/camp/" }],
-  "footnote": "此為企業正式營運中的商業產品，原始碼有版權保護，本頁只分享架構與成果，不提供完整業務邏輯程式碼。",
+  "footnote": "這是正式營運中的商業網站，本頁只分享成果，不公開程式碼。",
   "chapters": [
     { "t": "0:00", "label": "首頁頂端即時顯示各梯次剩餘名額" },
     { "t": "0:02", "label": "營隊資訊與一日行程" },
     { "t": "0:12", "label": "優惠與團體方案" },
     { "t": "0:14", "label": "報名表：選梯次與人數" },
-    { "t": "0:16", "label": "家長自助查詢報名進度" }
+    { "t": "0:16", "label": "家長自己查報名進度" }
   ],
   "beforeAfter": [
-    { "label": "名額", "before": "Google 表單無法即時控管，熱門梯次超賣", "after": "同時搶最後一個名額時只有一人成功，其餘自動轉候補" },
-    { "label": "匯款確認", "before": "財務逐筆人工核對數百筆匯款，家長等 2–3 天", "after": "線上回報匯款末五碼，1 小時內完成確認" },
-    { "label": "候補", "before": "人工排順序，容易出錯", "after": "依送出順序自動排入候補" },
-    { "label": "狀態詢問", "before": "家長打電話問有沒有報到名", "after": "輸入姓名電話自助查詢" }
+    { "label": "名額", "before": "Google 表單管不住人數，熱門梯次超賣", "after": "兩位家長同時搶最後一個名額，只有一位搶到，另一位自動排進候補" },
+    { "label": "匯款確認", "before": "財務數百筆匯款一筆一筆對，家長要等 2–3 天", "after": "家長線上回報匯款末五碼，1 小時內確認完成" },
+    { "label": "候補", "before": "人工排順序，容易排錯", "after": "照送出先後自動排好候補，不用人盯" },
+    { "label": "狀態詢問", "before": "家長只能打電話來問：到底有沒有報到名？", "after": "輸入姓名和電話自己查，不必再打電話" }
   ],
   "shots": [
-    { "src": "shot-seats.webp", "caption": "首頁頂端的名額提醒，數字跟著報名即時更新" },
-    { "src": "shot-form.webp", "caption": "報名分五步，第一步只開放還有名額的日期" },
-    { "src": "shot-remit.webp", "caption": "送出後直接回報匯款，財務依末五碼對帳（匯款帳號已遮蔽）" },
-    { "src": "shot-status.webp", "caption": "家長自助查詢繳費與報名狀態，不必打電話" }
+    { "src": "shot-seats.webp", "caption": "首頁頂端的名額提醒，有人報名數字就跟著跳" },
+    { "src": "shot-form.webp", "caption": "報名分五步，額滿的日期第一步就選不到" },
+    { "src": "shot-remit.webp", "caption": "送出後直接回報匯款，財務照末五碼對帳（匯款帳號已遮蔽）" },
+    { "src": "shot-status.webp", "caption": "家長自己查繳費與報名狀態，不必打電話" }
   ],
-  "flow": { "src": "flow.svg", "width": 760, "height": 300, "caption": "名額扣減在同一筆交易內完成：兩位家長同時搶最後一個名額，只有一位會成功，另一位直接進候補。" },
-  "keep": ["核心功能", "技術挑戰與解決方案", "技術棧", "延伸閱讀"],
-  "collapse": ["核心功能", "技術挑戰與解決方案", "技術棧"]
+  "keep": ["延伸閱讀"]
 }

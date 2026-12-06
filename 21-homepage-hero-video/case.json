@@ -1,18 +1,63 @@
 {
-  "summary": "官網首頁第一屏從一張空拍圖換成大嘴鳥飛入的短影片，標題等鳥停穩才淡入。影片晚於頁面載入，並為播放失敗、減少動態與省流量做保底，首頁不會因影片出狀況而空著。",
+  "summary": "官網首頁第一眼，從一張空拍圖換成大嘴鳥飛進畫面、停上枝頭，標題才跟著出現。換成影片，速度也顧到了：手機慢速網路約 2.4 秒就看到主畫面，影片就算出狀況，首頁也不會空著。",
   "metrics": [
-    { "id": "lcp-mobile", "value": "2.4 秒", "label": "手機慢速 4G 的 LCP", "note": "修正前 9.9 秒", "kind": "measured", "period": "2026 年 11 月 26 日改版當天", "source": "21-homepage-hero-video/README.md 最意外的一關；src/App.tsx WebsiteCase" },
-    { "id": "lcp-desktop", "value": "0.57 秒", "label": "桌機 LCP", "note": "修正前 6.3 秒", "kind": "measured", "period": "2026 年 11 月 26 日改版當天", "source": "21-homepage-hero-video/README.md 最意外的一關；src/App.tsx WebsiteCase" },
-    { "id": "cls", "value": "0", "label": "版面位移 CLS", "kind": "measured", "period": "2026 年 11 月 26 日改版當天", "source": "21-homepage-hero-video/README.md 最意外的一關；src/App.tsx WebsiteCase" }
+    {
+      "id": "lcp-mobile",
+      "value": "2.4 秒",
+      "label": "手機慢速網路，主畫面出現時間",
+      "note": "修正前 9.9 秒",
+      "kind": "measured",
+      "period": "2026 年 11 月 26 日改版當天",
+      "source": "21-homepage-hero-video/README.md 最意外的一關；src/App.tsx WebsiteCase"
+    },
+    {
+      "id": "lcp-desktop",
+      "value": "0.57 秒",
+      "label": "電腦上，主畫面出現時間",
+      "note": "修正前 6.3 秒",
+      "kind": "measured",
+      "period": "2026 年 11 月 26 日改版當天",
+      "source": "21-homepage-hero-video/README.md 最意外的一關；src/App.tsx WebsiteCase"
+    },
+    {
+      "id": "cls",
+      "value": "0",
+      "label": "載入時畫面跳動",
+      "kind": "measured",
+      "period": "2026 年 11 月 26 日改版當天",
+      "source": "21-homepage-hero-video/README.md 最意外的一關；src/App.tsx WebsiteCase",
+      "note": "文字、按鈕不會載入到一半突然移位"
+    }
   ],
-  "role": "需求、取景與每一版的進場時間由我決定；WordPress 自訂片段與手機選單實作、實測與上線。AI 用來改程式與量測，每一版量過、看過才上線。",
-  "links": [{ "label": "正式網站", "href": "https://www.jojozoopark.com/" }],
+  "role": "畫面要什麼、鳥何時停、標題何時出場都由我決定，並負責實作、實測與上線。AI 幫忙改程式和量速度，每一版都量過、看過才上線。",
+  "links": [
+    {
+      "label": "正式網站",
+      "href": "https://www.jojozoopark.com/"
+    }
+  ],
   "beforeAfter": [
-    { "label": "第一屏", "before": "園區空拍圖，看得出園區大，看不出是鳥園", "after": "大嘴鳥飛入並停在枝頭，標題與優惠卡在鳥停穩後淡入" },
-    { "label": "載入", "before": "手機慢速 4G 的 LCP 9.9 秒，因為滿版大圖被 Chrome 排除在 LCP 外", "after": "大圖高度少 1 像素後，LCP 回到第一格靜態圖，約 2.4 秒" },
-    { "label": "影片失效", "before": "文字等影片播到一半才出現，播放中斷時文字會永久隱藏", "after": "影片 3 秒內沒播或失敗就直接顯示文字，減少動態時只顯示最後一格" },
-    { "label": "手機選單", "before": "打開時 LOGO 跳動、選單閃一下", "after": "依導覽列 LOGO 實際位置對齊，從透明開始淡入並淡出關閉" }
+    {
+      "label": "第一眼",
+      "before": "一張空拍圖，看得出園區很大，看不出這裡有鳥",
+      "after": "大嘴鳥飛進來停穩，標題和優惠才淡入，一眼就知道是鳥園"
+    },
+    {
+      "label": "速度",
+      "before": "手機慢速網路要等 9.9 秒才算載完",
+      "after": "找出卡住的原因後，約 2.4 秒就看到主畫面"
+    },
+    {
+      "label": "影片出包",
+      "before": "影片一卡住，標題可能永遠不出來",
+      "after": "影片 3 秒沒播就直接顯示文字，首頁不會空著"
+    },
+    {
+      "label": "手機選單",
+      "before": "一打開 LOGO 就跳一下，選單還會閃",
+      "after": "位置對齊、平順淡入淡出，看起來就是同一個網站"
+    }
   ],
-  "keep": ["影片出問題時，首頁不能空著", "限制", "技術與協作"],
-  "collapse": ["技術與協作"]
+  "keep": [],
+  "collapse": []
 }

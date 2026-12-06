@@ -23,21 +23,21 @@ const CASE_DIR = /^\d\d-/
 const DEMO_NOTES = {
   '01-summer-camp': '正式上線的報名頁實際畫面。錄製過程只瀏覽頁面，未填寫或送出任何報名資料。',
   '02-payment-system': '請款單審核動線與角色權限控制：同一張單、同一個權限頁，管理員與普通員工看到的可執行動作完全不同。畫面資料為系統內建的預覽用測試資料，員工姓名、廠商與金額皆為虛構。',
-  '03-hotel-partner-system': '飯店端建立入場憑證、現場掃碼、依實際人數分次扣額的完整流程。飯店名稱為虛構示範對象，後端回應全程以測試資料模擬，正式資料未被讀取或寫入。',
-  '04-children-drawing-contest': '活動頁與作品藝廊的實際操作。所有畫作縮圖與小畫家姓名在畫面渲染前即已置換為示意內容，真實投稿作品未出現在影片中；票數為系統實際數值。',
+  '03-hotel-partner-system': '飯店端建立入場憑證、現場掃碼、依實際人數分次扣額的完整流程。飯店名稱為虛構示範對象，錄影全程使用測試資料，沒有碰到正式資料。',
+  '04-children-drawing-contest': '活動頁與作品藝廊的實際操作。所有畫作縮圖與小畫家姓名都已換成示意內容，真實投稿作品未出現在影片中；票數為系統實際數值。',
   '05-ticket-price-calculator': '完整試算流程：選日期、填同行人數與身分優惠，系統自動挑出最省的票種組合。畫面上的票價為對外公告牌價。',
-  '07-kuangsan-collaboration': '聯名活動的完整動線：領券、產生 QR 體驗券、現場掃碼核銷。後端回應全程以測試資料模擬，正式票券資料未被寫入或讀取。',
-  '08-pos-autoclicker': '依實際錄製的點擊腳本（config_*.json）繪製的動線圖，座標與延遲未經調整。工具本身是貼在螢幕頂端的橫幅式視窗，不適合錄成影片，因此改以動線呈現它每天重放的內容。',
-  '09-jojozoocart': '正式上線系統的前台租借流程與後台核銷、逐車使用分析。錄製時攔截所有寫入請求，未產生任何紀錄；顧客姓名、電話與金額在畫面渲染前即已置換。',
-  '10-line-lucky-draw': '抽獎、中獎券、工作人員核銷到後台統計的完整動線。LINE 登入與資料庫皆以測試替身運作，正式活動資料未被讀取或寫入；後台的參加與兌換數字為示範資料。',
-  '21-homepage-hero-video': '正式站首頁的實際載入畫面（1280×720、未登入、不使用快取）：先顯示影片第一格，大嘴鳥飛入停穩後，標題、優惠卡與導覽列一起淡入。畫面中的大嘴鳥為 AI 生成。',
+  '07-kuangsan-collaboration': '聯名活動的完整動線：領券、產生 QR 體驗券、現場掃碼核銷。錄影全程使用測試資料，沒有碰到正式票券。',
+  '08-pos-autoclicker': '照實際使用的點擊設定畫出的動線圖，位置與間隔都沒有修改。工具本身是貼在螢幕頂端的橫幅式視窗，不適合錄成影片，因此改以動線呈現它每天重放的內容。',
+  '09-jojozoocart': '正式上線系統的前台租借流程與後台核銷、逐車使用分析。錄影時擋下所有寫入動作，沒有產生任何紀錄；顧客姓名、電話與金額都已換掉。',
+  '10-line-lucky-draw': '抽獎、中獎券、工作人員核銷到後台統計的完整動線。LINE 登入與活動資料都用測試版本，正式活動資料未被讀取或寫入；後台的參加與兌換數字為示範資料。',
+  '21-homepage-hero-video': '正式站首頁的實際載入畫面：先顯示影片第一格，大嘴鳥飛入停穩後，標題、優惠卡與導覽列一起淡入。畫面中的大嘴鳥為 AI 生成。',
   // 11-mothersday-lottery 與 06-erp-automation-spider 的影片已依使用者要求下架
   // （2026-09-11），檔案移到 video-raw/removed/。要放回來的話把檔案搬回
   // public/videos/<分類>/ 並在這裡補回說明即可。
-  '13-customer-service-automation': '審核表動線：新評論收進表格，AI 產生草稿並標出風險等級與可否自動回覆，人工核准後整點發布並回寫狀態；Critical 評論被安全檢查擋下。評論、分類、風險與草稿是 2026 年 9 月驗收樣本的實際 AI 輸出，只重現 Google Sheet 的表格外觀；來源不含評論者姓名，高風險評論內容不公開，狀態變化為流程示意。',
-  '14-anniversary-find-four': '遊客端完整動線：來源問卷、掃碼集點、等級升級到核銷解鎖。所有後端回應皆為測試資料，正式活動的參加紀錄未被讀取或寫入。',
-  '16-seo-analytics': '專案實際產出的 GA4 唯讀分析報告原文，只換上便於閱讀的排版。三種優惠的觸達率差距與資料限制、後續驗收條件都完整保留；數字為流量與人數，不含金額。',
-  '15-meta-ads-warroom': '專案實際產出的廣告戰情室，聚焦在判讀方法與上線檢查：固定總額的預算重配實驗設計、判讀順序、來園訊號更新狀態、官網即時健康與 TLS 憑證鏈，以及「這張表能回答什麼、不能回答什麼」的口徑聲明。廣告帳戶結構、受眾設定與所有花費、流量絕對值皆未收錄。',
+  '13-customer-service-automation': '審核表動線：新評論收進表格，AI 產生草稿並標出風險等級與可否自動回覆，人工核准後整點發布並更新狀態；高風險評論被安全檢查擋下。評論、分類、風險與草稿是 2026 年 9 月驗收樣本的實際 AI 輸出，只重現 Google Sheet 的表格外觀；來源不含評論者姓名，高風險評論內容不公開，狀態變化為流程示意。',
+  '14-anniversary-find-four': '遊客端完整動線：來源問卷、掃碼集點、等級升級到核銷解鎖。錄影全程使用測試資料，沒有碰到正式活動紀錄。',
+  '16-seo-analytics': '專案實際產出的 GA4 分析報告原文，只換上便於閱讀的排版。三種優惠的觸達率差距與資料限制、後續驗收條件都完整保留；數字為流量與人數，不含金額。',
+  '15-meta-ads-warroom': '專案實際產出的廣告戰情室，聚焦在判讀方法與上線檢查：總預算不變下怎麼重新分配的實驗、看數字的順序、來園訊號、官網是否正常，以及「這張表能回答什麼、不能回答什麼」的說明。廣告帳戶結構、受眾設定與所有花費、流量絕對值皆未收錄。',
   '12-webar-park-guide': '正式上線的園區地圖：定位、景點資訊與即時距離計算。定位座標為園區內的公開地點。AR 實景導航需要手機相機與羅盤，未涵蓋在這支影片裡。',
 }
 
@@ -119,20 +119,16 @@ function extractFrontMatter(md) {
   return { title, lead, note, badges, body }
 }
 
-// 案例頁頁首的標籤只留兩種：狀態（取 projects.ts 的中文狀態，跟首頁一致）與技術。
-// README 裡其他徽章（Focus、Value、Architecture…）對讀者沒有資訊量。
-function headerChips(badges, status) {
-  const chips = []
-  if (status) chips.push({ label: '狀態', value: status, tone: 'mint' })
-  const tech = badges.find((b) => /^(tech|stack|tech stack)$/i.test(b.label))
-  if (tech) chips.push({ label: '技術', value: tech.value.replace(/\s*\|\s*/g, '・'), tone: 'blue' })
-  return chips
+// 案例頁頁首只留狀態標籤（取 projects.ts 的中文狀態，跟首頁一致）。
+// 2026-12-06 改走行銷取向：技術棧只留在 README，README 的徽章都不上頁首。
+function headerChips(_badges, status) {
+  return status ? [{ label: '狀態', value: status, tone: 'mint' }] : []
 }
 
 /** 狀態跟首頁讀同一份資料：projects.ts 經 SSR 建置後由 dist-ssr 匯出。 */
-async function readStatuses() {
-  const { projects } = await import(pathToFileURL(join(ROOT, 'dist-ssr', 'entry-server.js')).href)
-  return Object.fromEntries(projects.map((p) => [p.slug, p.status]))
+async function readProjectData() {
+  const { projects, importanceOrder } = await import(pathToFileURL(join(ROOT, 'dist-ssr', 'entry-server.js')).href)
+  return { statuses: Object.fromEntries(projects.map((p) => [p.slug, p.status])), importanceOrder }
 }
 
 /** 把 HTML 依 h2 切段，方便隱藏、收合或刪掉空段落。 */
@@ -507,8 +503,12 @@ async function main() {
     .map((e) => e.name)
     .sort()
 
+  // 案例頁的編號與上一個／下一個照首頁的 importanceOrder；沒列到的新案例排在最後。
+  const { statuses, importanceOrder } = await readProjectData()
+  const rank = (slug) => { const i = importanceOrder.indexOf(slug); return i === -1 ? importanceOrder.length : i }
+  slugs.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+
   // 先讀一輪標題，前後導覽才有名字可用
-  const statuses = await readStatuses()
   const cases = []
   for (const slug of slugs) {
     const md = await readFile(join(ROOT, slug, 'README.md'), 'utf8')

@@ -81,7 +81,7 @@ export default function OutputStats() {
   const tiles = [
     { value: totals.active_days, label: '有產出的天數' },
     { value: totals.records, label: '份工作整理紀錄' },
-    { value: totals.commits, label: '筆程式提交' },
+    { value: totals.commits, label: '次程式更新' },
     { value: totals.categories, label: '個工作類別' },
   ]
 

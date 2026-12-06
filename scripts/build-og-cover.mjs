@@ -1,4 +1,4 @@
-// 產生社群分享卡 public/images/og-cover-v2.jpg（1200×630）。
+// 產生社群分享卡 public/images/og-cover-v3.jpg（1200×630）。
 //
 // 舊的 og-cover.jpg 是 2026-08 上一版作品集的主視覺（深紫黑底、標語與精選作品
 // 都跟現在對不上），LINE、FB 抓到的縮圖因此一直是舊的。這支重做一張對齊現在
@@ -17,15 +17,15 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const OUT = join(ROOT, 'public', 'images', 'og-cover-v2.jpg')
+const OUT = join(ROOT, 'public', 'images', 'og-cover-v3.jpg')
 
 // 取 src/data/projects.ts 的 stripSlugs 前五個：畫面最完整、最能代表「產品」的案例。
 const THUMBS = [
   '01-summer-camp',
   '14-anniversary-find-four',
+  '21-homepage-hero-video',
   '13-customer-service-automation',
   '09-jojozoocart',
-  '03-hotel-partner-system',
 ]
 
 const dataUri = async (slug) => {
@@ -65,11 +65,11 @@ const html = `<!doctype html>
   }
   .foot strong { color: #176b5b; font-weight: 700; }
 </style></head><body>
-  <p class="eyebrow">TOYO CHANG ・ MARTECH ENGINEER</p>
-  <h1>把想法，<br />做成真的能用的產品。</h1>
-  <p class="sub">從行銷現場出發，用技術與 AI 解決營運問題。</p>
+  <p class="eyebrow">TOYO CHANG ・ 廣告代操與營運系統</p>
+  <h1>卡住的流程，<br />我把它變成自己會跑。</h1>
+  <p class="sub">投廣告把客人帶進來，也把報名、售票、核銷做成系統。</p>
   <div class="thumbs">${thumbs.map((src) => `<img src="${src}" />`).join('')}</div>
-  <div class="foot"><span>toyo-chang.pages.dev</span><span><strong>16</strong> 個上線案例</span></div>
+  <div class="foot"><span>toyo-chang.pages.dev</span><span><strong>25</strong> 個實際案例</span></div>
 </body></html>`
 
 const browser = await chromium.launch()
@@ -79,4 +79,4 @@ const buf = await page.screenshot({ type: 'jpeg', quality: 88 })
 await browser.close()
 
 await writeFile(OUT, buf)
-console.log(`og-cover-v2.jpg 完成：${(buf.length / 1024).toFixed(0)} KB`)
+console.log(`og-cover-v3.jpg 完成：${(buf.length / 1024).toFixed(0)} KB`)

@@ -28,3 +28,10 @@
 - `src/data/projects.ts` 的 `importanceOrder` 改為廣告與成效案在前（15、20、21、16、14、01…），開發中的放最後；`showcase.json` featured 同步為前 6 案。
 - 案例頁原本照資料夾編號 01→25，現在 `build-cases.mjs` 從 `entry-server` 讀同一份 `importanceOrder`，頁首 CASE 編號與上一個／下一個都照首頁順序（`entry-server.tsx` 多匯出 importanceOrder）。
 - 驗收：build、test:ui、test:analytics PASS；從第 1 案沿「下一個案例」走完 25 頁，順序與首頁一致。
+
+## 追加：標題、分享卡、夏令營與部署（同日，使用者：「部屬 2都處理」）
+- 案例頁標題：`case.json` 新增 `title` 欄位覆寫 README 第一行（README 不動），8 案改白話（03、06、07、08、15、18、22、25）。
+- 網站標題與描述：`index.html` 與案例頁的 site_name、頁首小字由「MarTech Engineer」改為「廣告代操與營運系統」；搜尋描述、JSON-LD jobTitle 同步。
+- 社群分享卡改用新標語，另存 `og-cover-v3.jpg`（換網址才會讓 LINE／FB 重抓），所有引用改到 v3；v2 檔案保留。
+- 夏令營：使用者選「不寫數字」，刪除「1 小時內」匯款確認指標，對照表改為「財務照著對，不用再一筆一筆翻」。根目錄 README.md 第 33 行仍有「1 小時內」與「100+ 小時」（不在網站上）。
+- 稽核（/verify）：無嚴重／高／中問題；metrics 數值與 links 與改版前相同（夏令營刪除的那項除外）。

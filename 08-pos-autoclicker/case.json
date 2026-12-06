@@ -1,4 +1,5 @@
 {
+  "title": "POS 自動操作小幫手：每天重複的點擊交給它",
   "summary": "不用改門市原本的 POS，做一個桌面小工具，把每天固定要點的那幾串步驟自動重播；還能排在非營業時間自己跑，不用有人守在機台前。",
   "metrics": [
     { "id": "hours-saved", "value": "約 182 小時", "label": "單一門市每年省下的人工操作時間", "note": "以單店每天省 30 分鐘推算", "kind": "estimate", "source": "08-pos-autoclicker/README.md 量化成果與 ROI" }

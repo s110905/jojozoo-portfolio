@@ -181,7 +181,7 @@ async function readCaseMeta(slug) {
   }
 }
 
-const META_KEYS = ['summary', 'metrics', 'role', 'stage', 'links', 'footnote', 'chapters', 'beforeAfter', 'shots', 'flow', 'keep', 'collapse']
+const META_KEYS = ['title', 'summary', 'metrics', 'role', 'stage', 'links', 'footnote', 'chapters', 'beforeAfter', 'shots', 'flow', 'keep', 'collapse']
 // 數字卡只放實測與估算；功能規格（例如「QR 60 秒失效」）不是成果，寫在對照表或正文。
 const METRIC_KINDS = ['measured', 'estimate']
 
@@ -193,7 +193,7 @@ function validateMeta(slug, meta, sectionTitles) {
   const imgExists = (src) => existsSync(join(ROOT, 'public', 'images', 'cases', slug, src))
   for (const k of Object.keys(meta)) if (!META_KEYS.includes(k)) errors.push(`不認得的欄位 ${k}`)
   if (!str(meta.summary)) errors.push('缺 summary')
-  for (const k of ['role', 'stage', 'footnote']) if (meta[k] !== undefined && !str(meta[k])) errors.push(`${k} 必須是非空字串`)
+  for (const k of ['title', 'role', 'stage', 'footnote']) if (meta[k] !== undefined && !str(meta[k])) errors.push(`${k} 必須是非空字串`)
   for (const k of ['metrics', 'links', 'chapters', 'beforeAfter', 'shots', 'keep', 'collapse']) {
     if (meta[k] !== undefined && !Array.isArray(meta[k])) { errors.push(`${k} 必須是陣列`); return errors }
   }
@@ -306,7 +306,7 @@ function page({ title, description, canonical, ogImage, body, breadcrumb = [] })
     <link rel="canonical" href="${canonical}" />
 
     <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="Toyo Chang｜MarTech Engineer" />
+    <meta property="og:site_name" content="Toyo Chang｜廣告代操與營運系統" />
     <meta property="og:locale" content="zh_TW" />
     <meta property="og:url" content="${canonical}" />
     <meta property="og:title" content="${esc(title)}" />
@@ -333,7 +333,7 @@ ${breadcrumbLd ? `    <script type="application/ld+json">${breadcrumbLd}</script
       <header class="case-header">
         <a class="brand" href="/" aria-label="Toyo Chang 首頁">
           <span class="brand-mark">TC</span>
-          <span class="brand-copy"><strong>Toyo Chang</strong><small>MarTech Engineer</small></span>
+          <span class="brand-copy"><strong>Toyo Chang</strong><small>廣告代操與營運系統</small></span>
         </a>
         <a class="case-back" href="/#work">← 回作品集</a>
       </header>
@@ -522,7 +522,8 @@ async function main() {
         meta = null
       }
     }
-    cases.push({ slug, md, meta, ...front })
+    // case.json 的 title 覆寫 README 第一行：README 保留技術名稱，網站顯示白話標題。
+    cases.push({ slug, md, meta, ...front, ...(meta?.title ? { title: meta.title } : {}) })
   }
   await validateShowcase(cases)
 
@@ -538,7 +539,7 @@ async function main() {
     const chips = headerChips(badges, statuses[slug])
     const ogImage = existsSync(join(ROOT, 'public/images/cases', slug, 'og.jpg'))
       ? `${SITE}/images/cases/${slug}/og.jpg`
-      : `${SITE}/images/og-cover-v2.jpg`
+      : `${SITE}/images/og-cover-v3.jpg`
     const canonical = `${SITE}/case/${slug}/`
 
     const html = page({
@@ -622,7 +623,7 @@ ${urls.map((u) => `  <url>
     title: '找不到這個頁面',
     description: '你要找的頁面不存在，可能是網址輸錯或該頁已經移動。',
     canonical: `${SITE}/404`,
-    ogImage: `${SITE}/images/og-cover-v2.jpg`,
+    ogImage: `${SITE}/images/og-cover-v3.jpg`,
     body: `      <main id="main" class="case-page section">
         <p class="eyebrow">404</p>
         <h1>找不到這個頁面</h1>

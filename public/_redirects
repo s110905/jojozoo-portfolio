@@ -4,3 +4,7 @@
 #
 # 只有這一條例外，站上其他路徑維持 Pages 的預設行為。
 /google34a8751c307c818b.html  /google34a8751c307c818b  200
+
+# 廣告案例頁加入 Google Ads 後改為 /reports/ads/，舊網址永久轉址，已分享出去的連結不會斷。
+/reports/meta-ads-2026-09    /reports/ads/         301
+/reports/meta-ads-2026-09/*  /reports/ads/:splat   301

@@ -6,7 +6,7 @@ import vm from 'node:vm'
 const root = join(import.meta.dirname, '..')
 const gaSource = await readFile(join(root, 'public', 'ga.js'), 'utf8')
 
-function loadGa(hostname) {
+function loadGa(hostname, { search = '', storage } = {}) {
   let clickListener
   const dataLayer = []
   const window = { dataLayer }
@@ -18,13 +18,48 @@ function loadGa(hostname) {
     },
   }
 
-  vm.runInNewContext(gaSource, { Date, document, location: { hostname }, window })
-  return { clickListener, dataLayer, window }
+  const replaced = []
+  const history = { state: null, replaceState: (_state, _title, url) => replaced.push(url) }
+  const context = { Date, document, location: { hostname, search, pathname: '/', hash: '' }, window, history, URLSearchParams }
+  if (storage) context.localStorage = storage
+  vm.runInNewContext(gaSource, context)
+  return { clickListener, dataLayer, window, replaced }
 }
 
 const local = loadGa('localhost')
 assert.equal(local.window.gtag, undefined, 'localhost 不應建立 gtag')
 assert.equal(local.clickListener, undefined, 'localhost 不應安裝 GA click listener')
+
+// 內部流量標記：?internal=1 寫入 localStorage，traffic_type 要在 config（page_view）之前設定
+function memoryStorage(initial = {}) {
+  const data = { ...initial }
+  return { data, getItem: k => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = String(v) }, removeItem: k => { delete data[k] } }
+}
+const commands = layer => layer.map(entry => Array.from(entry))
+const setsInternal = layer => commands(layer).some(c => c[0] === 'set' && c[1]?.traffic_type === 'internal')
+
+const optInStorage = memoryStorage()
+const optIn = loadGa('toyo-chang.pages.dev', { search: '?internal=1&utm_source=x', storage: optInStorage })
+assert.equal(optInStorage.data.ga_internal_traffic, '1', '?internal=1 應寫入內部流量標記')
+assert.ok(setsInternal(optIn.dataLayer), '?internal=1 應設定 traffic_type=internal')
+const optInCmds = commands(optIn.dataLayer)
+assert.ok(optInCmds.findIndex(c => c[0] === 'set') < optInCmds.findIndex(c => c[0] === 'config'), 'traffic_type 要在 config 之前設定')
+assert.deepEqual(optIn.replaced, ['/?utm_source=x'], '網址應移除 internal 參數並保留其他參數')
+
+const returning = loadGa('toyo-chang.pages.dev', { storage: memoryStorage({ ga_internal_traffic: '1' }) })
+assert.ok(setsInternal(returning.dataLayer), '已標記的裝置再次造訪也應帶 traffic_type')
+assert.deepEqual(returning.replaced, [], '沒有 internal 參數時不改網址')
+
+const optOutStorage = memoryStorage({ ga_internal_traffic: '1' })
+const optOut = loadGa('toyo-chang.pages.dev', { search: '?internal=0', storage: optOutStorage })
+assert.equal(optOutStorage.data.ga_internal_traffic, undefined, '?internal=0 應移除標記')
+assert.ok(!setsInternal(optOut.dataLayer), '?internal=0 後不應帶 traffic_type')
+
+const visitor = loadGa('toyo-chang.pages.dev', { storage: memoryStorage() })
+assert.ok(!setsInternal(visitor.dataLayer), '一般訪客不應帶 traffic_type')
+const blocked = loadGa('toyo-chang.pages.dev', { search: '?internal=1' })
+assert.ok(!setsInternal(blocked.dataLayer), '無法使用 localStorage 時視為一般訪客且不報錯')
+assert.ok(commands(blocked.dataLayer).some(c => c[0] === 'config'), '無法使用 localStorage 時仍要送 config')
 
 const production = loadGa('toyo-chang.pages.dev')
 assert.equal(typeof production.window.gtag, 'function', '正式網域應建立 gtag')

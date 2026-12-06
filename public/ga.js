@@ -18,6 +18,28 @@ if (!IS_LOCAL && GA_ID.indexOf('G-X') !== 0) {
     window.dataLayer.push(arguments)
   }
   window.gtag('js', new Date())
+
+  // 內部流量：在任一裝置開一次 /?internal=1，之後這台裝置的事件都帶 traffic_type=internal，
+  // 由 GA4 的「Internal Traffic」資料篩選器排除（手機、換 IP 也有效）。/?internal=0 取消。
+  // 網址上的參數在送出 page_view 前移除，避免出現在 page_location。
+  var INTERNAL_KEY = 'ga_internal_traffic'
+  var isInternal = false
+  try {
+    var params = new URLSearchParams(location.search)
+    var flag = params.get('internal')
+    if (flag === '1') localStorage.setItem(INTERNAL_KEY, '1')
+    if (flag === '0') localStorage.removeItem(INTERNAL_KEY)
+    if (flag !== null) {
+      params.delete('internal')
+      var query = params.toString()
+      history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash)
+    }
+    isInternal = localStorage.getItem(INTERNAL_KEY) === '1'
+  } catch (error) {
+    // 無痕或封鎖儲存空間時視為一般訪客
+  }
+  if (isInternal) window.gtag('set', { traffic_type: 'internal' })
+
   window.gtag('config', GA_ID)
 
   // 靜態案例頁沒有 React runtime，以 data-ga-* 宣告事件，集中由這裡送出。

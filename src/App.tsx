@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { categoryLabels, filterOptions, projects, projectsByImportance, stripProjects, thumbSrc, type ProjectFilter } from './data/projects'
+import { homeStripProjects, projects, thumbSrc } from './data/projects'
 import './portfolio.css'
 import OutputStats from './OutputStats'
 
@@ -27,6 +27,7 @@ const heroMobileEndFrame = '/images/cases/21-homepage-hero-video/hero-mobile-end
 // 官網首頁改版的示範影片與 21 號案例頁共用同一支，海報是最後一格（標題已進場）。
 const heroVideoBase = '/videos/%E8%A1%8C%E9%8A%B7%E6%B4%BB%E5%8B%95/21-homepage-hero-video'
 const caseUrl = (slug: string) => `/case/${slug}/`
+const linkedInHref = 'https://www.linkedin.com/in/toyo-chang/'
 const contactHref = 'mailto:s110905toyo@gmail.com?subject=%E4%BD%9C%E5%93%81%E9%9B%86%E5%90%88%E4%BD%9C%E8%AB%AE%E8%A9%A2'
 
 // GA4 的 page_view 只回答「有多少人來」，回答不了作品集真正的問題：他們看了哪個案例、
@@ -37,7 +38,7 @@ const contactHref = 'mailto:s110905toyo@gmail.com?subject=%E4%BD%9C%E5%93%81%E9%
 // 被擋掉）時 window.gtag 是 undefined，optional call 直接跳過。
 type EntryPoint = 'hero_mockup' | 'featured_card' | 'thumb_strip' | 'index_list'
 type ContactEntryPoint = 'hero_cta' | 'contact_section'
-type AnalyticsEvent = 'case_click' | 'contact_click' | 'filter_used'
+type AnalyticsEvent = 'case_click' | 'contact_click'
 
 const trackEvent = (eventName: AnalyticsEvent, params: Record<string, string | number>) => {
   window.gtag?.('event', eventName, params)
@@ -58,8 +59,8 @@ const steps = [
   ['上線顧到好', '上線後盯數字、聽現場，哪裡不順馬上改。'],
 ]
 
-// 「關於」區塊的廣告經歷。只放平台、檔期、分工與判讀方式；金額與成效數字只引用
-// 9 月已公開的報告，進行中的檔期與帳戶識別資訊不寫在這裡。
+// 「關於」區塊的廣告經歷。只放平台、檔期、分工與判讀方式；花費、到站與成本等廣告數字
+// 全站不公開（2026-12-08 起），帳戶識別資訊也不寫在這裡。
 const adExperience = [
   ['平台', 'Meta（Facebook／Instagram）與 Google Ads（YouTube 影片）。'],
   ['檔期', '2026 年 9 月周年慶、10 月國慶與萬聖、11 月雙 11，以及每月常態曝光。'],
@@ -95,27 +96,29 @@ function Header() {
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
       </button>
       <nav id="portfolio-nav" className={open ? 'portfolio-nav is-open' : 'portfolio-nav'} aria-label="主要導覽" onClick={() => setOpen(false)}>
-        <a href="#work">作品</a><a href="#about">關於</a><a href="#contact">聯絡 <ArrowUpRight size={17} aria-hidden="true" /></a>
+        <a href="#work">作品</a><a href="/cases/">全部案例</a><a href="/resume/">經歷</a><a href="/services/">服務</a><a href="#contact">聯絡 <ArrowUpRight size={17} aria-hidden="true" /></a>
       </nav>
     </header>
   )
 }
 
-// 完整案例庫上方那條產品縮圖，接在三張精選大卡之後、分類篩選列之前，
-// 當作從「精選」轉到「全部」的視覺銜接。原本 hero 頂端的 211px 字標已移除。
-function ProductStrip() {
+// 首頁只放 6 個精選案例：15、20 在廣告大卡、21 在官網大卡，其餘 3 案（13、14、01）放這排縮圖卡。
+// 其他案例收在 /cases/（scripts/build-cases.mjs 產生的靜態頁）。
+function FeaturedStrip() {
   return (
-    <div className="product-strip">
-      <ul aria-label="案例作品縮圖">
-        {stripProjects.map(project => (
+    <div className="featured-strip">
+      <ul aria-label="其他精選案例">
+        {homeStripProjects.map(project => (
           <li key={project.slug}>
             <a href={caseUrl(project.slug)} onClick={() => trackCaseClick(project.slug, 'thumb_strip')}>
               <img src={thumbSrc(project.slug)} alt="" width="480" height="270" loading="lazy" decoding="async" />
-              <span>{project.title}</span>
+              <strong>{project.title}</strong>
+              <span>{project.proof}</span>
             </a>
           </li>
         ))}
       </ul>
+      <a className="portfolio-button portfolio-button-secondary featured-all" href="/cases/">看全部 {projects.length} 個案例 <ArrowRight size={18} aria-hidden="true" /></a>
     </div>
   )
 }
@@ -228,10 +231,11 @@ function Hero() {
         <div className="intro-copy">
           <h1 id="intro-title">卡住的流程，<br />我把它變成自己會跑。</h1>
           <p>行銷企劃出身。從投廣告把客人帶進來，<br />到報名、售票、核銷、對帳，一條龍自己做到好。</p>
-          <div className="hero-actions">
-            <a className="portfolio-button" href="#work">探索我的作品 <ArrowRight size={19} aria-hidden="true" /></a>
-            <a className="portfolio-button portfolio-button-secondary" href={contactHref} onClick={() => trackContactClick('hero_cta')}>聊聊你的需求 <ArrowUpRight size={19} aria-hidden="true" /></a>
+          <div className="hero-audience" aria-label="依身分選入口">
+            <a className="audience-card" href="/resume/"><span>招募方</span><strong>看經歷與履歷 <ArrowRight size={18} aria-hidden="true" /></strong><small>經歷時間軸、專長、學歷</small></a>
+            <a className="audience-card" href="/services/"><span>客戶</span><strong>看服務項目 <ArrowRight size={18} aria-hidden="true" /></strong><small>廣告代操、營運系統開發與聯絡方式</small></a>
           </div>
+          <p className="hero-mail">想直接談？<a href={contactHref} onClick={() => trackContactClick('hero_cta')}>聊聊你的需求 <ArrowUpRight size={16} aria-hidden="true" /></a></p>
         </div>
         <HeroShowcase />
       </div>
@@ -258,13 +262,13 @@ function AdvertisingCase() {
         </div>
       </div>
       <div className="advertising-results">
-        <p className="advertising-period">整月成果｜2026/09/01–09/30</p>
-        <dl className="advertising-metrics">
-          <div><dt>廣告花費</dt><dd><span>NT$</span> 18,788</dd></div>
-          <div><dt>到站次數</dt><dd>7,451 <span>次</span></dd></div>
-          <div><dt>每帶一次到站只花</dt><dd><span>約 NT$</span> 2.52</dd></div>
-        </dl>
-        <p className="advertising-note">到站次數以 Meta 記錄的頁面瀏覽計算，不是不重複人數；不含訂單與營收。</p>
+        <p className="advertising-period">怎麼投｜2026 年 9 月周年慶起的每一檔</p>
+        <ul className="advertising-points advertising-method">
+          <li><strong>先暫停建立，讀回再開跑</strong>受眾、預算、連結都確認過才上線，不讓設定錯的廣告先花錢。</li>
+          <li><strong>按檔期配預算</strong>平日、週末、活動日分開配；人潮自己會來的日子，用排程停投。</li>
+          <li><strong>每天看同一張表</strong>到站、官網互動、購票入口點擊並排看：先看人有沒有進來，再看有沒有往購票走。</li>
+        </ul>
+        <p className="advertising-note">花費與流量的絕對數字不公開；沒有訂單資料，就不報投資報酬率。</p>
       </div>
       <div className="advertising-measure">
         <div className="advertising-measure-copy">
@@ -331,54 +335,10 @@ function WebsiteCase() {
 
 // 完整案例庫預設收合：代表案例已在上方縮圖條，這裡不再重複列出。按「看全部」或選分類才展開。
 
-function ProjectIndex() {
-  const [filter, setFilter] = useState<ProjectFilter>('all')
-  const [expanded, setExpanded] = useState(false)
-  const matched = filter === 'all' ? projectsByImportance : projectsByImportance.filter(project => project.category === filter)
-  const collapsed = filter === 'all' && !expanded
-  // 收合的列用 hidden 藏起來而不是不輸出：預渲染的 HTML 要保留每一案的連結，爬蟲才走得到案例頁。
-  const visibleCount = collapsed ? 0 : matched.length
-  const changeFilter = (nextFilter: ProjectFilter) => {
-    if (nextFilter !== filter) {
-      const resultsCount = nextFilter === 'all' ? projects.length : projects.filter(project => project.category === nextFilter).length
-      trackEvent('filter_used', { filter_value: nextFilter, results_count: resultsCount })
-    }
-    setFilter(nextFilter)
-  }
-  return (
-    <div className="project-index" aria-label="完整案例庫">
-      <div className="index-toolbar">
-        <div className="index-filters" role="group" aria-label="案例分類">
-          {filterOptions.map(option => <button key={option.value} type="button" aria-pressed={filter === option.value} onClick={() => changeFilter(option.value)}>
-            {option.label}<span aria-hidden="true">{option.value === 'all' ? projects.length : projects.filter(project => project.category === option.value).length}</span>
-          </button>)}
-        </div>
-        <p className="index-status" role="status">{collapsed ? `共 ${matched.length} 個案例，選分類或按下方按鈕列出` : `顯示 ${visibleCount} / ${matched.length} 個案例`}</p>
-      </div>
-      <div className="index-list">
-        {matched.map((project, i) => <a className="index-row" key={project.slug} hidden={i >= visibleCount} href={caseUrl(project.slug)} onClick={() => trackCaseClick(project.slug, 'index_list')}>
-          <h3>{project.title}</h3><span className="index-category">{categoryLabels[project.category]}</span><span className="index-proof">{project.proof}</span><ArrowUpRight size={20} aria-hidden="true" />
-        </a>)}
-      </div>
-      {filter === 'all' && <button className="index-more" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? '收合列表' : `看全部 ${matched.length} 個案例`}
-      </button>}
-    </div>
-  )
-}
-
 function About() {
   return (
     <section className="portfolio-about" id="about">
       <div className="page-width">
-        <div className="about-layout">
-          <h2>懂現場，<br />也動手做。</h2>
-          <div className="about-text">
-            <p>我的起點是行銷企劃。每天在現場看見報名、核銷、對帳、客服與報表的摩擦，於是開始用技術逐一解決。</p>
-            <p>行銷這一端我也自己下場：為九九峰動物樂園操作 Meta 與 YouTube 廣告，從素材、受眾、追蹤到成效判讀一手處理，所以做系統時知道流量從哪裡來、該量什麼。</p>
-            <p>你只要說出哪裡卡住，我把它變成每天用得上的工具。AI 讓我做得更快，但要解什麼問題、怎麼做、做完對不對，由我負責到底。</p>
-          </div>
-        </div>
         <div className="about-ads">
           <div className="about-ads-head">
             <h3 id="about-ads-title">廣告投放經歷</h3>
@@ -407,16 +367,15 @@ export default function App() {
           <h2 id="work-title">做過的事，<br className="mobile-break" />比頭銜更有說服力。</h2>
           <AdvertisingCase />
           <WebsiteCase />
-          <ProductStrip />
-          <ProjectIndex />
+          <FeaturedStrip />
         </section>
         <OutputStats />
         <About />
         <section className="portfolio-contact" id="contact">
-          <div className="page-width"><h2>哪裡卡住了？寄信給我。</h2><a href={contactHref} onClick={() => trackContactClick('contact_section')}>s110905toyo@gmail.com <ArrowUpRight aria-hidden="true" /></a></div>
+          <div className="page-width"><h2>哪裡卡住了？寄信給我。</h2><a href={contactHref} onClick={() => trackContactClick('contact_section')}>s110905toyo@gmail.com <ArrowUpRight aria-hidden="true" /></a><p className="contact-alt">招募方也可以先看 <a href="/resume/">完整經歷與履歷</a>，或到 <a href={linkedInHref} target="_blank" rel="noopener noreferrer">LinkedIn</a> 聯絡我。</p></div>
         </section>
       </main>
-      <footer className="portfolio-footer page-width"><a className="wordmark" href="#top">Toyo Chang</a><span>© {new Date().getFullYear()} Toyo Chang</span></footer>
+      <footer className="portfolio-footer page-width"><a className="wordmark" href="#top">Toyo Chang</a><nav className="footer-links" aria-label="其他連結"><a href={linkedInHref} target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/s110905" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/resume/">履歷</a></nav><span>© {new Date().getFullYear()} Toyo Chang</span></footer>
     </div>
   )
 }

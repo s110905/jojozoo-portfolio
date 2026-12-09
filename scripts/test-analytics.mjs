@@ -134,8 +134,12 @@ const sourceCases = (await readdir(root, { withFileTypes: true }))
   .map(entry => entry.name).sort()
 assert.ok(sourceCases.length > 0, '應有可建置的案例來源')
 const homepage = await readFile(join(root, 'dist', 'index.html'), 'utf8')
-const homepageCases = [...new Set([...homepage.matchAll(/href="\/case\/([^"/]+)\/"/g)].map(match => match[1]))].sort()
-assert.deepEqual(sourceCases, homepageCases, '每個首頁案例連結都應有來源，且每份案例來源都應有首頁入口')
+// 首頁只放精選，其餘從 /cases/ 進入；兩頁合起來要涵蓋每一份案例來源
+const casesIndex = await readFile(join(root, 'dist', 'cases', 'index.html'), 'utf8')
+const linkedCases = html => [...html.matchAll(/href="\/case\/([^"/]+)\/"/g)].map(match => match[1])
+const homepageCases = [...new Set([...linkedCases(homepage), ...linkedCases(casesIndex)])].sort()
+assert.deepEqual(sourceCases, homepageCases, '每個首頁或全部案例頁的連結都應有來源，且每份案例來源都應有入口')
+assert.match(homepage, /href="\/cases\/"/, '首頁應連到全部案例頁')
 assert.deepEqual(caseDirectories.map(entry => entry.name).sort(), sourceCases, '案例產物應完整對應來源目錄')
 
 for (const directory of caseDirectories) {

@@ -2,18 +2,19 @@
 :root {
   color-scheme: light;
   font-family: Arial, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-  color: #183832;
-  background: #fff;
+  color: #263a2c;
+  background: #fbf6ea;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --bg: #fff;
-  --text: #183832;
-  --line: #d9e2dc;
-  --accent: #176b5b;
-  --muted: #526660;
-  --soft: #eef3ef;
-  --ink: #183832;
-  --sand: #e9e3d6;
+  /* 2026-12-09 溫暖插畫自然風：米白紙感底、草綠主色、陽光黃點綴。 */
+  --bg: #fbf6ea;
+  --text: #263a2c;
+  --line: #e6dcc4;
+  --accent: #2f6b3f;
+  --muted: #5b6a5e;
+  --soft: #eef2e0;
+  --ink: #263a2c;
+  --sand: #f1e7cf;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }

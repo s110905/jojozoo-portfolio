@@ -61,13 +61,11 @@ export const projects: Project[] = [
     title: '廣告成效戰情室',
     category: 'marketing',
     status: '成效驗證',
-    proof: '一個月帶進 7,451 次到站，每次只花 NT$2.52',
+    proof: '花費、到站、購票入口點擊每天並排看',
     problem: '活動素材、受眾、預算與追蹤分散，檔期中難以快速判讀成效，且活動頁延遲易導致高跳出浪費。',
     solution: '整合 Meta、GA4、氣象與 LINE 活動登記彙總，透過每小時本機排程更新，分開判讀來源與成本。',
-    result: '9 月整月花費 NT$18,788，帶進 7,451 次到站；11 月雙 11 檔期以先暫停、讀回再啟用的流程上線，戰情室分開追蹤檔期花費與 GA4 活動流量，並加入 YouTube 常態曝光、地區報表與每日檢查排程；未接營收，不計 ROAS。',
+    result: '9 月周年慶依檔期配預算、週末排程停投，每天對照到站與官網互動；11 月雙 11 檔期以先暫停、讀回再啟用的流程上線，戰情室分開追蹤檔期花費與 GA4 活動流量，並加入 YouTube 常態曝光、地區報表與每日檢查排程；未接營收，不計 ROAS。',
     metrics: [
-      { value: 'NT$2.52', label: '每次到站成本' },
-      { value: '7,451', label: '整月到站次數' },
       { value: '22.7%', label: '現場自陳來源' },
     ],
   },
@@ -337,15 +335,16 @@ export const projects: Project[] = [
 // 縮圖是手動從截圖裁的（19 取本機 3D 園區畫面，20 取已打碼的 card.png），重跑 build-thumbs 不會覆蓋。
 // 全站共用的排序（2026-12-06 改為行銷取向）：先放可接案的廣告與成效案，再放有實際數字的活動
 // 與營運系統，內部工具其次，開發中的放最後。縮圖條、完整案例庫與案例頁的上一個／下一個都照這個順序；
-// 前 6 案與 src/data/showcase.json 的 featured 相同。
+// 前 6 案與 src/data/showcase.json 的 featured 相同，也是首頁唯一出現的 6 案（2026-12-08 起，
+// 求職與接案共用：拿掉 16、換上 13）。其餘案例只在 /cases/ 全部案例頁列出。
 export const importanceOrder = [
   '15-meta-ads-warroom',
   '20-campaign-measurement',
   '21-homepage-hero-video',
-  '16-seo-analytics',
+  '13-customer-service-automation',
   '14-anniversary-find-four',
   '01-summer-camp',
-  '13-customer-service-automation',
+  '16-seo-analytics',
   '09-jojozoocart',
   '03-hotel-partner-system',
   '17-linegate-ticketing',
@@ -376,6 +375,10 @@ const stripSet = new Set([
 export const stripSlugs = importanceOrder.filter(slug => stripSet.has(slug))
 
 const bySlug = new Map(projects.map(project => [project.slug, project]))
+
+/** 首頁精選縮圖卡：精選 6 案扣掉已有大卡的 15、20、21。 */
+export const homeStripProjects = ['13-customer-service-automation', '14-anniversary-find-four', '01-summer-camp']
+  .map(slug => bySlug.get(slug)!)
 
 /** 產品縮圖條要顯示的案例，依 stripSlugs 的順序。 */
 export const stripProjects = stripSlugs

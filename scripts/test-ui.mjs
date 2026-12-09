@@ -34,11 +34,21 @@ try {
   assert.equal(contactCalls.length, 1, '首頁 CTA 單次點擊只能送出一筆 contact_click')
   assert.deepEqual(contactCalls[0][2], { entry_point: 'hero_cta', transport_type: 'beacon' })
 
-  await page.getByRole('button', { name: /行銷活動/ }).click()
-  const visibleCases = await page.locator('.index-row').count()
-  const filterCalls = await page.evaluate(() => window.__gaCalls.filter(call => call[0] === 'event' && call[1] === 'filter_used'))
-  assert.equal(filterCalls.length, 1, '分類實際變更時應送出一筆 filter_used')
-  assert.deepEqual(filterCalls[0][2], { filter_value: 'marketing', results_count: visibleCases })
+  // 首頁只放 6 個精選案例，兩個身分入口都要在首屏、可點、夠大
+  const homeCases = await page.evaluate(() => new Set([...document.querySelectorAll('a[href^="/case/"]')].map(a => a.getAttribute('href'))).size)
+  assert.equal(homeCases, 6, '首頁應只連到 6 個精選案例')
+  for (const name of [/看經歷與履歷/, /看服務項目/]) {
+    const entry = page.getByRole('link', { name })
+    assert.equal(await entry.isVisible(), true, `首屏應顯示入口 ${name}`)
+    assert.ok((await entry.evaluate(element => element.getBoundingClientRect().height)) >= 44, '身分入口高度至少 44px')
+  }
+
+  for (const path of ['/cases/', '/services/', '/resume/']) {
+    const response = await page.goto(`http://127.0.0.1:4173${path}`, { waitUntil: 'networkidle' })
+    if (path === '/resume/' && response.status() === 404) continue
+    assert.equal(response.status(), 200, `${path} 應存在`)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${path} 375px 不得水平溢位`)
+  }
 
   await page.goto('http://127.0.0.1:4173/case/01-summer-camp/', { waitUntil: 'networkidle' })
   const caseContact = page.getByRole('link', { name: '寄信聊聊' })

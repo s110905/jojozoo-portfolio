@@ -16,6 +16,8 @@ const DIST = join(ROOT, 'dist')
 const SITE = 'https://toyo-chang.pages.dev'
 const AUTHOR = '張文豪 Toyo Chang'
 const CONTACT_EMAIL = 's110905toyo@gmail.com'
+const LINKEDIN = 'https://www.linkedin.com/in/toyo-chang/'
+const GITHUB = 'https://github.com/s110905'
 const CASE_DIR = /^\d\d-/
 
 // 有 public/videos/<slug>.mp4 的案例會自動長出示範影片區塊。
@@ -127,8 +129,9 @@ function headerChips(_badges, status) {
 
 /** 狀態跟首頁讀同一份資料：projects.ts 經 SSR 建置後由 dist-ssr 匯出。 */
 async function readProjectData() {
-  const { projects, importanceOrder } = await import(pathToFileURL(join(ROOT, 'dist-ssr', 'entry-server.js')).href)
-  return { statuses: Object.fromEntries(projects.map((p) => [p.slug, p.status])), importanceOrder }
+  const mod = await import(pathToFileURL(join(ROOT, 'dist-ssr', 'entry-server.js')).href)
+  const { projects, importanceOrder } = mod
+  return { statuses: Object.fromEntries(projects.map((p) => [p.slug, p.status])), importanceOrder, mod }
 }
 
 /** 把 HTML 依 h2 切段，方便隱藏、收合或刪掉空段落。 */
@@ -276,7 +279,7 @@ function page({ title, description, canonical, ogImage, body, breadcrumb = [] })
     description,
     url: canonical,
     image: ogImage,
-    author: { '@type': 'Person', name: AUTHOR, url: `${SITE}/` },
+    author: { '@type': 'Person', name: AUTHOR, url: `${SITE}/`, sameAs: [LINKEDIN] },
     inLanguage: 'zh-Hant',
   })
 
@@ -322,7 +325,7 @@ function page({ title, description, canonical, ogImage, body, breadcrumb = [] })
 
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙</text></svg>" />
     <link rel="stylesheet" href="${CSS_HREF}" />
-    <link rel="stylesheet" href="/case.css?v=20261204-keep" />
+    <link rel="stylesheet" href="/case.css?v=20261209-nature-c" />
 
     <script type="application/ld+json">${jsonLd}</script>
 ${breadcrumbLd ? `    <script type="application/ld+json">${breadcrumbLd}</script>\n` : ''}    <script src="/ga.js" defer></script>
@@ -340,7 +343,7 @@ ${breadcrumbLd ? `    <script type="application/ld+json">${breadcrumbLd}</script
 ${body}
       <footer class="site-footer">
         <span>© ${new Date().getFullYear()} Toyo Chang</span>
-        <span>Designed around real work, built for the web.</span>
+        <span class="site-footer-links"><a href="${LINKEDIN}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="${GITHUB}" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/resume/">履歷</a><a href="/services/">服務</a></span>
       </footer>
     </div>
   </body>
@@ -466,9 +469,198 @@ ${content}${meta?.footnote ? `
           </a>
         </section>
         <nav class="case-nav" aria-label="案例導覽">${nav}</nav>
-        <p class="case-home"><a href="/#work">← 回作品集總覽</a></p>
+        <p class="case-home"><a href="/cases/">← 看全部案例</a></p>
       </main>
 `
+}
+
+// ── 全部案例、服務、履歷三頁 ────────────────────────────────────────────
+// 首頁 2026-12-08 起只放 6 個精選案例，其餘收在 /cases/。招募方與客戶各有一個入口：
+// /resume/（經歷時間軸、專長、學歷；有 PDF 檔才顯示下載鈕）、/services/（服務項目與聯絡方式）。三頁都是純靜態 HTML，
+// 沿用案例頁模板與 CSP（不放 inline script）。
+
+const hubPage = (slug, title, description, body) =>
+  page({
+    title,
+    description,
+    canonical: `${SITE}/${slug}/`,
+    ogImage: `${SITE}/images/og-cover-v3.jpg`,
+    breadcrumb: [
+      { name: '首頁', url: `${SITE}/` },
+      { name: title, url: `${SITE}/${slug}/` },
+    ],
+    body,
+  })
+
+function casesPage({ projects, importanceOrder, categoryLabels, categoryNotes, categoryOrder }, cases, featured) {
+  const titleOf = Object.fromEntries(cases.map((c) => [c.slug, c.title]))
+  const rank = (slug) => { const i = importanceOrder.indexOf(slug); return i === -1 ? importanceOrder.length : i }
+  const sorted = [...projects].sort((a, b) => rank(a.slug) - rank(b.slug))
+  const card = (p) => {
+    const thumb = existsSync(join(ROOT, 'public/images/thumbs', `${p.slug}.webp`))
+      ? `<img src="/images/thumbs/${p.slug}.webp" alt="" width="480" height="270" loading="lazy" decoding="async" />`
+      : '<span class="hub-thumb-empty" aria-hidden="true"></span>'
+    const tag = featured.includes(p.slug) ? '<em>精選</em>' : ''
+    return `<li><a class="hub-card" href="/case/${p.slug}/">${thumb}<span class="hub-card-meta">${tag}<small>${esc(p.status)}</small></span><strong>${esc(p.title)}</strong><span>${esc(p.proof)}</span></a></li>`
+  }
+  const groups = categoryOrder
+    .map((cat) => {
+      const list = sorted.filter((p) => p.category === cat)
+      if (!list.length) return ''
+      return `        <section class="hub-group" aria-labelledby="cat-${cat}">
+          <h2 id="cat-${cat}">${esc(categoryLabels[cat])}<span>${list.length} 案</span></h2>
+          <p>${esc(categoryNotes[cat])}</p>
+          <ul class="hub-grid">${list.map(card).join('')}</ul>
+        </section>
+`
+    })
+    .join('')
+  const jump = categoryOrder.map((cat) => `<a href="#cat-${cat}">${esc(categoryLabels[cat])}</a>`).join('')
+  // 案例資料夾存在、但 projects.ts 沒登錄的案例也要列出，否則爬蟲走不到
+  const missing = cases.filter((c) => !projects.some((p) => p.slug === c.slug))
+  const extra = missing.length
+    ? `        <section class="hub-group"><h2>其他</h2><ul class="hub-grid">${missing.map((c) => `<li><a class="hub-card" href="/case/${c.slug}/"><strong>${esc(titleOf[c.slug])}</strong></a></li>`).join('')}</ul></section>\n`
+    : ''
+  return hubPage(
+    'cases',
+    '全部案例',
+    `${projects.length} 個實際上線或交付的案例：營運系統、行銷活動與自動化，依分類列出。`,
+    `      <main id="main" class="case-page hub-page section">
+        <p class="eyebrow">ALL CASES / ${String(projects.length).padStart(2, '0')}</p>
+        <h1>全部案例</h1>
+        <p class="case-lead">首頁只放 6 個精選，這裡是全部 ${projects.length} 個。每一案都寫了原本卡在哪、怎麼改、改完的結果。</p>
+        <nav class="hub-jump" aria-label="分類">${jump}</nav>
+${groups}${extra}        <p class="case-home"><a href="/">← 回首頁</a></p>
+      </main>
+`,
+  )
+}
+
+function servicesPage() {
+  const mail = (subject) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
+  const caseLink = (slug, label) => `<a href="/case/${slug}/">${esc(label)}</a>`
+  return hubPage(
+    'services',
+    '服務項目',
+    '廣告代操（Facebook／Instagram・Google Ads）與營運流程系統開發：服務範圍、合作方式與聯絡方式。',
+    `      <main id="main" class="case-page hub-page section">
+        <p class="eyebrow">SERVICES</p>
+        <h1>服務項目</h1>
+        <p class="case-lead">我接兩種案子：幫你投廣告，或把卡住的流程做成系統。兩種都可以只做其中一段。</p>
+
+        <section class="hub-service" aria-labelledby="svc-ads">
+          <p class="eyebrow">01</p>
+          <h2 id="svc-ads">廣告代操｜Facebook／Instagram・Google Ads</h2>
+          <dl class="hub-dl">
+            <div><dt>做什麼</dt><dd>投放規劃、文案與素材整理、受眾／預算／排程設定，GA4 與 Pixel 追蹤，每天看成效、定期回報。Google Ads 目前承接 YouTube 影片廣告。</dd></div>
+            <div><dt>適合誰</dt><dd>有活動或產品要推，想知道錢花到哪裡、客人從哪個入口來。</dd></div>
+            <div><dt>合作方式</dt><dd>按月，或依活動檔期。服務費依範圍洽詢，媒體預算與素材製作另外確認。</dd></div>
+            <div><dt>做過的案例</dt><dd><a href="/reports/ads/">廣告投放案例（Meta 與 Google Ads）</a>、${caseLink('15-meta-ads-warroom', '廣告成效戰情室')}、${caseLink('20-campaign-measurement', '活動成效量測機制')}</dd></div>
+          </dl>
+          <a class="case-contact-link" href="${mail('廣告代操洽詢')}">洽詢廣告代操 <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="hub-service" aria-labelledby="svc-sys">
+          <p class="eyebrow">02</p>
+          <h2 id="svc-sys">營運流程系統開發</h2>
+          <dl class="hub-dl">
+            <div><dt>做什麼</dt><dd>報名、售票、核銷、對帳、評論回覆這類每天重複的流程，做成網頁系統或自動排程。上線後可以按月維護。</dd></div>
+            <div><dt>適合誰</dt><dd>現在靠表單、試算表和人工核對撐著，量一大就出錯或要加班的團隊。</dd></div>
+            <div><dt>合作方式</dt><dd>先把流程、例外情況和驗收條件談清楚，再依範圍報價。</dd></div>
+            <div><dt>做過的案例</dt><dd>${caseLink('01-summer-camp', '夏令營線上報名系統')}、${caseLink('13-customer-service-automation', 'Google 評論 AI 回覆系統')}、${caseLink('14-anniversary-find-four', '4 周年尋4大作戰')}、${caseLink('17-linegate-ticketing', 'LINE 電子票券與核銷')}</dd></div>
+          </dl>
+          <a class="case-contact-link" href="${mail('系統開發洽詢')}">洽詢系統開發 <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="hub-steps" aria-labelledby="svc-flow">
+          <h2 id="svc-flow">怎麼開始</h2>
+          <ol>
+            <li><strong>寄信說現況</strong>現在怎麼做、卡在哪、想在什麼時候前完成。有網址或表單畫面一起附上更好。</li>
+            <li><strong>我回覆可行範圍</strong>2 個工作天內回信，說明我會怎麼做、需要你準備什麼。</li>
+            <li><strong>確認範圍再開工</strong>範圍、時程、費用談定後才開始，中途要加項目會先講。</li>
+          </ol>
+          <p class="hub-contact">Email：<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>　LinkedIn：<a href="${LINKEDIN}" target="_blank" rel="noopener noreferrer">toyo-chang</a></p>
+        </section>
+        <p class="case-home"><a href="/">← 回首頁</a></p>
+      </main>
+`,
+  )
+}
+
+async function resumePage() {
+  const file = join(ROOT, 'src', 'data', 'resume.json')
+  if (!existsSync(file)) return null
+  const r = JSON.parse(await readFile(file, 'utf8'))
+  const pdf = existsSync(join(ROOT, 'public', 'resume', 'toyo-chang-resume.pdf'))
+  const period = (x) => `${esc(x.start)}–${esc(x.end || '至今')}`
+  // 2026-12-09 v1b 排版：頁首名片卡，下面左欄經歷、右欄專長／學歷／證照（桌機 sticky），手機與列印收成一欄。
+  const exp = r.experience
+    .map(
+      (x) => `<li><p class="hub-period">${period(x)}</p><h3>${esc(x.title)}<span>${esc(x.org)}</span></h3>${
+        x.points?.length ? `<ul>${x.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''
+      }${x.cases?.length ? `<p class="hub-cases">相關案例：${x.cases.map((s) => `<a href="/case/${s.slug}/">${esc(s.label)}</a>`).join('、')}</p>` : ''}</li>`,
+    )
+    .join('')
+  const edu = (r.education ?? [])
+    .map((x) => `<li><strong>${esc(x.school)}</strong><span>${esc(x.dept)}</span><small>${period(x)}</small></li>`)
+    .join('')
+  const certs = (r.skills ?? []).filter(([k]) => k === '證照').flatMap(([, v]) => v.split('、').map((t) => `<li>${esc(t.trim())}</li>`)).join('')
+  const skills = (r.skills ?? []).filter(([k]) => k !== '證照')
+    .map(([k, v]) => `<div><h3>${esc(k)}</h3><ul class="skill-tags">${v.split('、').map((t) => `<li>${esc(t.trim())}</li>`).join('')}</ul></div>`)
+    .join('')
+  const photo = existsSync(join(ROOT, 'public', 'images', 'profile.jpg'))
+  const portrait = photo
+    ? `<img class="resume-portrait" src="/images/profile.jpg" alt="${esc(r.name)}" width="160" height="160" />`
+    : `<span class="resume-portrait is-placeholder" aria-hidden="true">T</span>`
+  return hubPage(
+    'resume',
+    '經歷與履歷',
+    r.summary,
+    `      <main id="main" class="case-page hub-page resume-page rv-page section">
+        <header class="rv-card">
+          ${portrait}
+          <div class="rv-card-body">
+            <p class="rv-kicker">履歷 RESUME</p>
+            <h1>${esc(r.name)}</h1>
+            <p class="resume-headline">${esc(r.headline)}</p>
+            <p class="rv-summary">${esc(r.summary)}</p>
+            <p class="rv-actions"><a class="rv-mail" href="mailto:${CONTACT_EMAIL}">寄信聯絡我</a>${pdf ? `<a class="rv-ghost" href="/resume/toyo-chang-resume.pdf" download>下載 PDF</a>` : ''}<a class="rv-ghost" href="${LINKEDIN}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a class="rv-ghost" href="${GITHUB}" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+            <p class="resume-print-contact">${CONTACT_EMAIL}　｜　linkedin.com/in/toyo-chang　｜　toyo-chang.pages.dev</p>
+          </div>
+        </header>
+        <div class="rv-body">
+          <section class="rv-main" aria-labelledby="exp"><h2 id="exp">工作經歷</h2><ol class="rv-timeline">${exp}</ol></section>
+          <aside class="rv-side" aria-label="專長與學歷">
+            ${skills ? `<section aria-labelledby="skills"><h2 id="skills">專長</h2>${skills}</section>` : ''}
+            ${edu ? `<section aria-labelledby="edu"><h2 id="edu">學歷</h2><ul class="rv-edu">${edu}</ul></section>` : ''}
+            ${certs ? `<section aria-labelledby="certs"><h2 id="certs">證照</h2><ul class="rv-certs">${certs}</ul></section>` : ''}
+          </aside>
+        </div>
+        <p class="case-home"><a href="/">← 回首頁</a>　・　<a href="/cases/">看全部案例</a></p>
+      </main>
+`,
+  )
+}
+
+async function buildHubPages(mod, cases) {
+  const showcase = JSON.parse(await readFile(join(ROOT, 'src', 'data', 'showcase.json'), 'utf8'))
+  const pages = [
+    ['cases', casesPage(mod, cases, showcase.featured ?? []), lastModified('src/data', 'scripts/build-cases.mjs')],
+    ['services', servicesPage(), lastModified('scripts/build-cases.mjs')],
+    ['resume', await resumePage(), lastModified('src/data/resume.json', 'public/resume')],
+  ]
+  const urls = []
+  for (const [slug, html, lastmod] of pages) {
+    if (!html) {
+      console.warn(`/${slug}/ 沒有資料，略過`)
+      continue
+    }
+    await mkdir(join(DIST, slug), { recursive: true })
+    await writeFile(join(DIST, slug, 'index.html'), html)
+    urls.push({ loc: `${SITE}/${slug}/`, priority: '0.7', lastmod })
+    console.log(`${slug}/`.padEnd(40), `${(html.length / 1024).toFixed(0)} KB`)
+  }
+  return urls
 }
 
 let CSS_HREF = '/assets/index.css'
@@ -504,7 +696,7 @@ async function main() {
     .sort()
 
   // 案例頁的編號與上一個／下一個照首頁的 importanceOrder；沒列到的新案例排在最後。
-  const { statuses, importanceOrder } = await readProjectData()
+  const { statuses, importanceOrder, mod } = await readProjectData()
   const rank = (slug) => { const i = importanceOrder.indexOf(slug); return i === -1 ? importanceOrder.length : i }
   slugs.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 
@@ -603,6 +795,9 @@ ${subToc.html}
     }
   }
 
+  // 全部案例、服務、履歷三頁（2026-12-08 首頁只留 6 案後新增）
+  for (const extra of await buildHubPages(mod, cases)) urls.push(extra)
+
   // 廣告投放報告頁是 public/ 下的靜態頁，不經過案例模板，手動列入
   urls.push({ loc: `${SITE}/reports/ads/`, priority: '0.7', lastmod: lastModified('public/reports/ads') })
 
@@ -628,7 +823,7 @@ ${urls.map((u) => `  <url>
         <p class="eyebrow">404</p>
         <h1>找不到這個頁面</h1>
         <p class="case-lead">網址可能輸錯了，或這一頁已經移動。從下面兩個入口都能回到正軌。</p>
-        <p class="case-home"><a href="/">← 回首頁</a> ・ <a href="/#work">看全部案例</a></p>
+        <p class="case-home"><a href="/">← 回首頁</a> ・ <a href="/cases/">看全部案例</a></p>
       </main>
 `,
   })

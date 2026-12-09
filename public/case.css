@@ -290,3 +290,173 @@
 .case-links a { color: var(--accent, #1f7a63); font-weight: 600; text-decoration: none; }
 .case-links a:hover { text-decoration: underline; }
 .case-footnote { margin-top: 28px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+/* 2026-12-08：頁尾外部連結，以及全部案例／服務／履歷三頁 */
+.site-footer-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.site-footer-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
+.site-footer-links a:hover { color: var(--accent); }
+.hub-page { width: min(1080px, calc(100% - 48px)); }
+.hub-jump { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
+.hub-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 99px; font-size: 14px; }
+.hub-jump a:hover { border-color: var(--accent); background: var(--soft); }
+.hub-group { margin-top: 56px; }
+.hub-group h2 { margin: 0; display: flex; align-items: baseline; gap: 12px; font-size: clamp(22px, 3vw, 28px); scroll-margin-top: 24px; }
+.hub-group h2 span { color: var(--muted); font-size: 14px; font-weight: 400; }
+.hub-group > p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+.hub-grid { margin: 22px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 20px; }
+.hub-card { display: grid; gap: 7px; align-content: start; }
+.hub-card img, .hub-thumb-empty { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); transition: transform .25s, border-color .25s; }
+.hub-card:hover img { transform: translateY(-3px); border-color: var(--accent); }
+.hub-card-meta { margin-top: 4px; display: flex; gap: 8px; align-items: center; }
+.hub-card-meta em { padding: 2px 8px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 11px; font-style: normal; font-weight: 700; }
+.hub-card-meta small { color: var(--muted); font-size: 12px; }
+.hub-card strong { color: var(--text); font-size: 16px; line-height: 1.5; }
+.hub-card:hover strong { color: var(--accent); }
+.hub-card > span:last-child { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.hub-service, .hub-steps { margin-top: 48px; padding: 30px 32px; border: 1px solid var(--line); border-radius: 14px; }
+.hub-service h2, .hub-steps h2 { margin: 10px 0 0; font-size: clamp(22px, 3vw, 28px); }
+.hub-steps h2 { margin-top: 0; }
+.hub-dl { margin: 20px 0 0; display: grid; gap: 14px; }
+.hub-dl div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 16px; }
+.hub-dl dt { color: var(--text); font-weight: 700; font-size: 15px; }
+.hub-dl dd { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
+.hub-dl a, .hub-contact a, .hub-cases a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.hub-steps ol { margin: 18px 0 0; padding-left: 1.4em; display: grid; gap: 12px; }
+.hub-steps li { color: var(--muted); font-size: 15px; line-height: 1.8; }
+.hub-steps li strong { display: block; color: var(--text); }
+.hub-contact { margin: 22px 0 0; color: var(--text); font-size: 15px; line-height: 2; }
+.resume-headline { margin: 10px 0 0; color: var(--text); font-size: 18px; font-weight: 700; }
+.resume-print-contact { display: none; }
+.resume-page section { margin-top: 52px; }
+.resume-page section > h2 { margin: 0; font-size: 22px; }
+.hub-timeline { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.hub-timeline > li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 20px; padding: 18px 0; border-top: 1px solid var(--line); }
+.hub-period { margin: 2px 0 0; color: var(--accent); font: 500 13px 'IBM Plex Mono', monospace; }
+.hub-timeline h3 { margin: 0; font-size: 17px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.hub-timeline h3 span { color: var(--muted); font-size: 14px; font-weight: 400; }
+.hub-timeline ul { margin: 10px 0 0; padding-left: 1.2em; }
+.hub-timeline ul li { color: var(--muted); font-size: 15px; line-height: 1.8; }
+.hub-cases { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+@media (max-width: 860px) { .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .hub-page { width: calc(100% - 32px); }
+  .hub-grid { grid-template-columns: 1fr; }
+  .hub-service, .hub-steps { padding: 22px 18px; }
+  .hub-dl div, .hub-timeline > li { grid-template-columns: 1fr; gap: 4px; }
+}
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  .case-header, .site-footer, .skip-link, .case-home { display: none !important; }
+  .resume-page { width: 100%; padding: 0; }
+  .resume-page h1 { margin-top: 0; font-size: 26px; }
+  .resume-page .case-lead { font-size: 13px; margin-top: 8px; }
+  .resume-print-contact { display: block; margin: 8px 0 0; color: var(--text); font-size: 12px; }
+  .resume-page section { margin-top: 18px; break-inside: auto; }
+  .resume-page section > h2 { font-size: 16px; }
+  .hub-timeline > li { padding: 9px 0; grid-template-columns: 8em minmax(0, 1fr); gap: 12px; break-inside: avoid; }
+  .hub-timeline h3 { font-size: 14px; }
+  .hub-timeline ul li, .hub-dl dd, .hub-dl dt, .hub-cases { font-size: 12px; line-height: 1.6; }
+  .hub-dl { gap: 6px; margin-top: 10px; }
+  .hub-cases a { color: var(--text); text-decoration: none; }
+}
+
+/* 2026-12-09 履歷頁：照片＋姓名開場、陽光黃時間軸節點、工具標籤（參考 Pinterest 求職作品集範本）。 */
+.resume-portrait { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; border: 4px solid #fffdf7; box-shadow: 0 0 0 3px #f4bf4f, 0 8px 0 #e3d6b8; background: #eef2e0; }
+.resume-portrait.is-placeholder { display: grid; place-items: center; color: #2f6b3f; font-size: 56px; font-weight: 900; background: radial-gradient(circle at 30% 30%, #fbe7b0, #f4bf4f 70%); }
+.resume-page .hub-timeline { position: relative; }
+.resume-page .hub-timeline > li { position: relative; border-top: 0; padding: 18px 0 18px 0; }
+.resume-page .hub-timeline > li::before { content: ''; position: absolute; left: -8px; top: 24px; width: 14px; height: 14px; border-radius: 50%; background: #f4bf4f; box-shadow: 0 0 0 4px #fbf6ea, 0 0 0 6px #e6dcc4; }
+.resume-page .hub-timeline { margin-left: 26px; border-left: 2px dashed #d8cba8; padding-left: 0; }
+.resume-page .hub-timeline > li { padding-left: 22px; }
+.resume-page .hub-period { color: #6f520f; font-weight: 700; }
+.resume-page .hub-timeline > li > div { padding: 16px 18px; border: 2px solid var(--line); border-radius: 18px; background: #fffdf7; box-shadow: 0 5px 0 #e3d6b8; }
+.resume-page .hub-dl div { align-items: start; padding: 14px 0; border-top: 2px dotted var(--line); }
+.skill-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.skill-tags li { padding: 5px 12px; border: 2px solid #d5e0bd; border-radius: 999px; background: #fffdf7; color: var(--text); font-size: 13.5px; line-height: 1.4; }
+.hub-dl div:nth-child(1) .skill-tags li { background: #fdecc0; border-color: #f1d48a; }
+.hub-dl div:nth-child(5) .skill-tags li { background: #f8dccd; border-color: #ecb99d; }
+@media (max-width: 700px) {
+  .resume-portrait { width: 96px; height: 96px; }
+  .resume-portrait.is-placeholder { font-size: 40px; }
+  .resume-page .hub-timeline { margin-left: 14px; }
+  .resume-page .hub-timeline > li { padding-left: 14px; }
+}
+@media print {
+  .resume-portrait { width: 64px; height: 64px; box-shadow: none; border: 0; }
+  .resume-portrait.is-placeholder { display: none; }
+  .resume-page .hub-timeline { margin-left: 0; border-left: 0; }
+  .resume-page .hub-timeline > li::before { display: none; }
+  .resume-page .hub-timeline > li > div { padding: 0; border: 0; box-shadow: none; background: none; }
+  .skill-tags { gap: 4px; }
+  .skill-tags li { padding: 1px 7px; border-width: 1px; font-size: 11px; background: none !important; }
+}
+
+/* 2026-12-09 v1b 履歷頁排版：名片卡＋兩欄（經歷｜專長學歷證照） */
+.rv-page { width: min(1120px, calc(100% - 48px)); }
+.rv-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 36px; align-items: start; padding: 36px 40px; border: 2px solid var(--line); border-radius: 28px; background: #fffdf7; box-shadow: 0 6px 0 #e9dfc6; }
+.rv-card .resume-portrait { width: 150px; height: 150px; }
+.rv-kicker { margin: 0; color: #6f520f; font-size: 13px; font-weight: 800; letter-spacing: .12em; }
+.rv-card h1 { margin: 6px 0 0; color: var(--accent); font-size: clamp(32px, 4vw, 46px); line-height: 1.15; }
+.rv-card .resume-headline { margin-top: 10px; font-size: 17px; }
+.rv-summary { max-width: 680px; margin: 14px 0 0; color: var(--muted); font-size: 16px; line-height: 1.85; }
+.rv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+.rv-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14.5px; font-weight: 700; }
+.rv-mail { background: var(--accent); color: #fff; box-shadow: 0 4px 0 #1f4a2b; }
+.rv-mail:hover { transform: translateY(1px); box-shadow: 0 3px 0 #1f4a2b; }
+.rv-ghost { border: 2px solid var(--line); background: #fff; color: var(--text); }
+.rv-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+.rv-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; margin-top: 48px; }
+.rv-page .rv-body section { margin-top: 0; }
+.rv-page h2 { margin: 0; font-size: 22px; }
+.rv-timeline { position: relative; margin: 20px 0 0; padding: 0 0 0 28px; list-style: none; display: grid; gap: 20px; }
+.rv-timeline::before { content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px; border-left: 2px dashed #d8cba8; }
+.rv-timeline > li { position: relative; padding: 20px 24px 22px; border: 2px solid var(--line); border-radius: 20px; background: #fffdf7; box-shadow: 0 5px 0 #ece3cc; }
+.rv-timeline > li::before { content: ''; position: absolute; left: -28px; top: 24px; width: 12px; height: 12px; border-radius: 50%; background: #f4bf4f; border: 2px solid #fffdf7; box-shadow: 0 0 0 2px #f4bf4f; }
+.rv-timeline .hub-period { display: inline-block; margin: 0; padding: 2px 10px; border-radius: 999px; background: #fdecc0; color: #6f520f; font: 700 13px Arial, sans-serif; }
+.rv-timeline h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 10px 0 0; font-size: 19px; }
+.rv-timeline h3 span { color: var(--muted); font-size: 14.5px; font-weight: 400; }
+.rv-timeline ul { margin: 10px 0 0; padding-left: 1.2em; }
+.rv-timeline ul li { color: var(--muted); font-size: 15px; line-height: 1.85; }
+.rv-timeline .hub-cases { margin: 12px 0 0; padding-top: 12px; border-top: 2px dotted var(--line); font-size: 14px; line-height: 1.9; }
+
+.rv-side { display: grid; gap: 18px; }
+@media (min-width: 901px) and (min-height: 900px) { .rv-side { position: sticky; top: 24px; } }
+.rv-side section { padding: 20px 22px 22px; border: 2px solid var(--line); border-radius: 20px; background: #fffdf7; }
+.rv-side h2 { font-size: 17px; }
+.rv-side h3 { margin: 14px 0 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.rv-side .skill-tags { gap: 6px; }
+.rv-side .skill-tags li { padding: 3px 10px; font-size: 13px; }
+.rv-side section > div:first-of-type .skill-tags li { background: #fdecc0; border-color: #f1d48a; }
+.rv-edu, .rv-certs { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.6; }
+.rv-edu li { display: grid; }
+.rv-edu span, .rv-edu small { color: var(--muted); }
+.rv-edu small { font-size: 13px; }
+.rv-certs li { padding: 6px 12px; border-radius: 12px; background: #f8dccd; }
+
+@media (max-width: 900px) {
+  .rv-page { width: calc(100% - 32px); }
+  .rv-card { grid-template-columns: 1fr; gap: 18px; padding: 24px 20px; border-radius: 22px; }
+  .rv-card .resume-portrait { width: 96px; height: 96px; }
+  .rv-body { grid-template-columns: 1fr; gap: 28px; margin-top: 36px; }
+  .rv-side { position: static; }
+  .rv-timeline { padding-left: 20px; }
+  .rv-timeline::before { left: 4px; }
+  .rv-timeline > li { padding: 16px 16px 18px; }
+  .rv-timeline > li::before { left: -21px; }
+  .rv-actions a { flex: 1 1 auto; justify-content: center; }
+}
+@media print {
+  .rv-page { width: 100%; }
+  .rv-card { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 0; border: 0; box-shadow: none; background: none; }
+  .rv-card .resume-portrait { width: 64px; height: 64px; box-shadow: none; border: 0; }
+  .rv-summary { font-size: 12px; margin-top: 6px; }
+  .rv-actions { display: none; }
+  .rv-body { grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
+  .rv-side { position: static; display: block; }
+  .rv-timeline { padding: 0; gap: 8px; }
+  .rv-timeline::before, .rv-timeline > li::before { display: none; }
+  .rv-timeline > li, .rv-side section { padding: 0; border: 0; box-shadow: none; background: none; break-inside: avoid; }
+  .rv-timeline ul li, .rv-edu, .rv-certs { font-size: 12px; line-height: 1.6; }
+  .rv-certs li { padding: 0; background: none; }
+}

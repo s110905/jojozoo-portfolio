@@ -12,4 +12,4 @@ import App from './App'
 export const render = () => renderToString(<App />)
 
 // 案例頁（scripts/build-cases.mjs）讀同一份案例資料，狀態文字才會跟首頁一致。
-export { projects, importanceOrder } from './data/projects'
+export { projects, importanceOrder, categoryLabels, categoryNotes, categoryOrder } from './data/projects'

@@ -101,3 +101,4 @@
   - 已修：`/reports/ads/` 缺 `</header>` 導致整頁被包進 header；test-ui 的頁面存在檢查被 vite preview SPA fallback 架空（改驗 `.hub-page`／`.rv-page`）；test-analytics 補檢 /services/、/resume/ 的案例連結；刪掉報告頁「比較四個活動成本」這句（比較表已移除）；App.tsx 過時註解。
   - 未修（待使用者決定）：/services/、/resume/ 的寄信按鈕沒有 GA contact_click（ga.js 只收 case_cta），屬量測缺口；頁尾年份跨年後會 hydration mismatch（年底前重建即可）；`public/reports/ads/report.js` 已無引用；portfolio.css 約 30 條舊元件死樣式；首頁 About 標題層級從 h3 開始。
 - 驗收：build、test:analytics、test:ui 通過。上述修正已 commit 到 redesign-v2，尚未部署。
+- 使用者：「部屬」。`git push origin redesign-v2:master`（47c4ef9..671271a，快轉），約 40 秒上線；正式站 /reports/ads/ 已有 `</header>`、「四個活動」句已移除，6 個主要頁面皆 200。回退：Cloudflare Pages 回到前一個 deployment，或 revert 後 push master。

@@ -92,3 +92,12 @@
 - 正式站驗收：/、/resume/、/cases/、/services/、/case/01-summer-camp/、/reports/ads/ 皆 200；/resume/ 為名片卡版、case.css?v=20261209-nature-c；profile.jpg 24075 bytes。
 - 回退：Cloudflare Pages 後台回退到前一個 production deployment，或 `git revert` 後 push master。
 - 部署後停止 4180 預覽與 5191 dev server（使用者要求）。尚缺：獨立 context 審查（本次只有同 context 的 /verify）。
+
+## 補做：獨立審查與清理
+
+- 使用者：「缺的弄一弄」。
+- 清理更正：TaskStop 只結束外層 bash，底下約 40 個 vite／node 程序仍在跑，先前兩次「已停」回報錯誤。已用 Get-CimInstance＋Stop-Process 全部結束，確認 4180–4186、5191 無監聽；移除 wt-v1 的 node_modules junction、`git worktree remove`＋`prune`。
+- 獨立審查（Code Reviewer agent，獨立 context，唯讀審 4320389..47c4ef9）：無阻斷級，不需回退。
+  - 已修：`/reports/ads/` 缺 `</header>` 導致整頁被包進 header；test-ui 的頁面存在檢查被 vite preview SPA fallback 架空（改驗 `.hub-page`／`.rv-page`）；test-analytics 補檢 /services/、/resume/ 的案例連結；刪掉報告頁「比較四個活動成本」這句（比較表已移除）；App.tsx 過時註解。
+  - 未修（待使用者決定）：/services/、/resume/ 的寄信按鈕沒有 GA contact_click（ga.js 只收 case_cta），屬量測缺口；頁尾年份跨年後會 hydration mismatch（年底前重建即可）；`public/reports/ads/report.js` 已無引用；portfolio.css 約 30 條舊元件死樣式；首頁 About 標題層級從 h3 開始。
+- 驗收：build、test:analytics、test:ui 通過。上述修正已 commit 到 redesign-v2，尚未部署。

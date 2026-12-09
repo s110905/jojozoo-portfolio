@@ -43,10 +43,11 @@ try {
     assert.ok((await entry.evaluate(element => element.getBoundingClientRect().height)) >= 44, '身分入口高度至少 44px')
   }
 
-  for (const path of ['/cases/', '/services/', '/resume/']) {
+  // vite preview 對不存在的路徑會回 SPA fallback（200＋首頁），所以改驗頁面專屬的 class
+  for (const [path, selector] of [['/cases/', '.hub-page'], ['/services/', '.hub-page'], ['/resume/', '.rv-page']]) {
     const response = await page.goto(`http://127.0.0.1:4173${path}`, { waitUntil: 'networkidle' })
-    if (path === '/resume/' && response.status() === 404) continue
     assert.equal(response.status(), 200, `${path} 應存在`)
+    assert.equal(await page.locator(selector).count(), 1, `${path} 應是預渲染的獨立頁，不是首頁 fallback`)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${path} 375px 不得水平溢位`)
   }
 

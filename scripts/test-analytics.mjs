@@ -142,6 +142,12 @@ assert.deepEqual(sourceCases, homepageCases, '每個首頁或全部案例頁的�
 assert.match(homepage, /href="\/cases\/"/, '首頁應連到全部案例頁')
 assert.deepEqual(caseDirectories.map(entry => entry.name).sort(), sourceCases, '案例產物應完整對應來源目錄')
 
+// 服務頁與履歷頁寫死或從 resume.json 帶入的案例連結，也都要有對應來源
+for (const hub of ['services', 'resume']) {
+  const html = await readFile(join(root, 'dist', hub, 'index.html'), 'utf8')
+  for (const slug of new Set(linkedCases(html))) assert.ok(sourceCases.includes(slug), `/${hub}/ 連到不存在的案例 ${slug}`)
+}
+
 for (const directory of caseDirectories) {
   const html = await readFile(join(caseRoot, directory.name, 'index.html'), 'utf8')
   assert.equal((html.match(/data-ga-event="contact_click"/g) ?? []).length, 1, `${directory.name} 應有且只有一個聯絡 CTA`)

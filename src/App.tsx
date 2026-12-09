@@ -333,7 +333,7 @@ function WebsiteCase() {
   )
 }
 
-// 完整案例庫預設收合：代表案例已在上方縮圖條，這裡不再重複列出。按「看全部」或選分類才展開。
+// 首頁只放精選案例，完整案例庫在 /cases/。
 
 function About() {
   return (

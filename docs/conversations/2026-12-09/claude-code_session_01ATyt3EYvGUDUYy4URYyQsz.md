@@ -102,3 +102,4 @@
   - 未修（待使用者決定）：/services/、/resume/ 的寄信按鈕沒有 GA contact_click（ga.js 只收 case_cta），屬量測缺口；頁尾年份跨年後會 hydration mismatch（年底前重建即可）；`public/reports/ads/report.js` 已無引用；portfolio.css 約 30 條舊元件死樣式；首頁 About 標題層級從 h3 開始。
 - 驗收：build、test:analytics、test:ui 通過。上述修正已 commit 到 redesign-v2，尚未部署。
 - 使用者：「部屬」。`git push origin redesign-v2:master`（47c4ef9..671271a，快轉），約 40 秒上線；正式站 /reports/ads/ 已有 `</header>`、「四個活動」句已移除，6 個主要頁面皆 200。回退：Cloudflare Pages 回到前一個 deployment，或 revert 後 push master。
+- 使用者：「GA 補一下」。ga.js 的 contact_click 新增不帶 case_slug 的入口白名單：services_ads_cta、services_system_cta、services_email、resume_cta（case_cta 仍要求 slug）；build-cases 四個寄信連結加 data-ga-*；test-analytics 補契約與「/services/、/resume/ 所有 mailto 都要有白名單入口」。build、兩項測試通過，commit 到 redesign-v2，待部署。

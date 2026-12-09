@@ -113,6 +113,22 @@ assert.equal(
   '非 case_cta 入口不得送出事件',
 )
 
+// 服務頁與履歷頁的入口：白名單內才送，且不帶 case_slug
+const pageClick = (entryPoint, slug = null) => production.clickListener({ target: { closest: () => ({
+  getAttribute: name => ({ 'data-ga-event': 'contact_click', 'data-ga-entry-point': entryPoint, 'data-ga-case-slug': slug })[name] ?? null,
+}) } })
+const eventsNow = () => production.dataLayer.map(entry => Array.from(entry)).filter(entry => entry[0] === 'event')
+for (const entryPoint of ['services_ads_cta', 'services_system_cta', 'services_email', 'resume_cta']) {
+  const before = eventsNow().length
+  pageClick(entryPoint, '01-summer-camp')
+  const added = eventsNow().slice(before)
+  assert.equal(added.length, 1, `${entryPoint} 應送出一筆 contact_click`)
+  assert.deepEqual(JSON.parse(JSON.stringify(added[0][2])), { entry_point: entryPoint, transport_type: 'beacon' }, `${entryPoint} 不應帶 case_slug`)
+}
+const pageEventCount = eventsNow().length
+pageClick('unexpected_cta')
+assert.equal(eventsNow().length, pageEventCount, '非白名單入口不得送出事件')
+
 for (const invalidSlug of [null, 'summer camp', '../summer-camp']) {
   const invalidSlugAttributes = new Map([
     ['data-ga-event', 'contact_click'],
@@ -123,7 +139,7 @@ for (const invalidSlug of [null, 'summer camp', '../summer-camp']) {
 }
 assert.equal(
   production.dataLayer.map(entry => Array.from(entry)).filter(entry => entry[0] === 'event').length,
-  1,
+  pageEventCount,
   '缺少或格式錯誤的案例 slug 不得送出事件',
 )
 
@@ -145,6 +161,12 @@ assert.deepEqual(caseDirectories.map(entry => entry.name).sort(), sourceCases, '
 // 服務頁與履歷頁寫死或從 resume.json 帶入的案例連結，也都要有對應來源
 for (const hub of ['services', 'resume']) {
   const html = await readFile(join(root, 'dist', hub, 'index.html'), 'utf8')
+  assert.doesNotMatch(html, /\sonclick=/i, `/${hub}/ 不得有 inline onclick`)
+  for (const link of html.match(/<a [^>]*href="mailto:[^"]*"[^>]*>/g) ?? []) {
+    assert.match(link, /data-ga-event="contact_click"/, `/${hub}/ 的寄信連結都要有 contact_click`)
+    const entry = link.match(/data-ga-entry-point="([^"]+)"/)?.[1]
+    assert.ok(['services_ads_cta', 'services_system_cta', 'services_email', 'resume_cta'].includes(entry), `/${hub}/ 寄信連結的入口 ${entry} 不在白名單`)
+  }
   for (const slug of new Set(linkedCases(html))) assert.ok(sourceCases.includes(slug), `/${hub}/ 連到不存在的案例 ${slug}`)
 }
 

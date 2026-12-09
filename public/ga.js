@@ -44,6 +44,7 @@ if (!IS_LOCAL && GA_ID.indexOf('G-X') !== 0) {
 
   // 靜態案例頁沒有 React runtime，以 data-ga-* 宣告事件，集中由這裡送出。
   // 只接受列在下方的非個資參數，避免 DOM 上的其他 data attribute 意外進入 GA4。
+  var PAGE_ENTRY_POINTS = ['services_ads_cta', 'services_system_cta', 'services_email', 'resume_cta']
   document.addEventListener('click', function (event) {
     var source = event.target
     if (!source || typeof source.closest !== 'function') return
@@ -55,11 +56,18 @@ if (!IS_LOCAL && GA_ID.indexOf('G-X') !== 0) {
     var caseSlug = target.getAttribute('data-ga-case-slug')
     var entryPoint = target.getAttribute('data-ga-entry-point')
     if (eventName !== 'contact_click') return
-    if (entryPoint !== 'case_cta') return
-    if (!caseSlug || !/^\d{2}-[a-z0-9-]+$/.test(caseSlug)) return
-
+    // case_cta 一定帶案例 slug；服務頁與履歷頁的入口不屬於單一案例，不帶 slug
+    if (entryPoint === 'case_cta') {
+      if (!caseSlug || !/^\d{2}-[a-z0-9-]+$/.test(caseSlug)) return
+      window.gtag('event', eventName, {
+        case_slug: caseSlug,
+        entry_point: entryPoint,
+        transport_type: 'beacon',
+      })
+      return
+    }
+    if (PAGE_ENTRY_POINTS.indexOf(entryPoint) === -1) return
     window.gtag('event', eventName, {
-      case_slug: caseSlug,
       entry_point: entryPoint,
       transport_type: 'beacon',
     })

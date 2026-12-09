@@ -557,7 +557,7 @@ function servicesPage() {
             <div><dt>合作方式</dt><dd>按月，或依活動檔期。服務費依範圍洽詢，媒體預算與素材製作另外確認。</dd></div>
             <div><dt>做過的案例</dt><dd><a href="/reports/ads/">廣告投放案例（Meta 與 Google Ads）</a>、${caseLink('15-meta-ads-warroom', '廣告成效戰情室')}、${caseLink('20-campaign-measurement', '活動成效量測機制')}</dd></div>
           </dl>
-          <a class="case-contact-link" href="${mail('廣告代操洽詢')}">洽詢廣告代操 <span aria-hidden="true">→</span></a>
+          <a class="case-contact-link" href="${mail('廣告代操洽詢')}" data-ga-event="contact_click" data-ga-entry-point="services_ads_cta">洽詢廣告代操 <span aria-hidden="true">→</span></a>
         </section>
 
         <section class="hub-service" aria-labelledby="svc-sys">
@@ -569,7 +569,7 @@ function servicesPage() {
             <div><dt>合作方式</dt><dd>先把流程、例外情況和驗收條件談清楚，再依範圍報價。</dd></div>
             <div><dt>做過的案例</dt><dd>${caseLink('01-summer-camp', '夏令營線上報名系統')}、${caseLink('13-customer-service-automation', 'Google 評論 AI 回覆系統')}、${caseLink('14-anniversary-find-four', '4 周年尋4大作戰')}、${caseLink('17-linegate-ticketing', 'LINE 電子票券與核銷')}</dd></div>
           </dl>
-          <a class="case-contact-link" href="${mail('系統開發洽詢')}">洽詢系統開發 <span aria-hidden="true">→</span></a>
+          <a class="case-contact-link" href="${mail('系統開發洽詢')}" data-ga-event="contact_click" data-ga-entry-point="services_system_cta">洽詢系統開發 <span aria-hidden="true">→</span></a>
         </section>
 
         <section class="hub-steps" aria-labelledby="svc-flow">
@@ -579,7 +579,7 @@ function servicesPage() {
             <li><strong>我回覆可行範圍</strong>2 個工作天內回信，說明我會怎麼做、需要你準備什麼。</li>
             <li><strong>確認範圍再開工</strong>範圍、時程、費用談定後才開始，中途要加項目會先講。</li>
           </ol>
-          <p class="hub-contact">Email：<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>　LinkedIn：<a href="${LINKEDIN}" target="_blank" rel="noopener noreferrer">toyo-chang</a></p>
+          <p class="hub-contact">Email：<a href="mailto:${CONTACT_EMAIL}" data-ga-event="contact_click" data-ga-entry-point="services_email">${CONTACT_EMAIL}</a>　LinkedIn：<a href="${LINKEDIN}" target="_blank" rel="noopener noreferrer">toyo-chang</a></p>
         </section>
         <p class="case-home"><a href="/">← 回首頁</a></p>
       </main>
@@ -624,7 +624,7 @@ async function resumePage() {
             <h1>${esc(r.name)}</h1>
             <p class="resume-headline">${esc(r.headline)}</p>
             <p class="rv-summary">${esc(r.summary)}</p>
-            <p class="rv-actions"><a class="rv-mail" href="mailto:${CONTACT_EMAIL}">寄信聯絡我</a>${pdf ? `<a class="rv-ghost" href="/resume/toyo-chang-resume.pdf" download>下載 PDF</a>` : ''}<a class="rv-ghost" href="${LINKEDIN}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a class="rv-ghost" href="${GITHUB}" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+            <p class="rv-actions"><a class="rv-mail" href="mailto:${CONTACT_EMAIL}" data-ga-event="contact_click" data-ga-entry-point="resume_cta">寄信聯絡我</a>${pdf ? `<a class="rv-ghost" href="/resume/toyo-chang-resume.pdf" download>下載 PDF</a>` : ''}<a class="rv-ghost" href="${LINKEDIN}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a class="rv-ghost" href="${GITHUB}" target="_blank" rel="noopener noreferrer">GitHub</a></p>
             <p class="resume-print-contact">${CONTACT_EMAIL}　｜　linkedin.com/in/toyo-chang　｜　toyo-chang.pages.dev</p>
           </div>
         </header>

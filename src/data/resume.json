@@ -1,0 +1,54 @@
+{
+  "name": "張文豪 Toyo Chang",
+  "headline": "行銷企劃｜Meta 廣告投放・GA4 成效追蹤・營運流程自動化",
+  "summary": "在九九峰動物樂園擔任行銷企劃，一半時間投廣告、看數據，另一半把營運流程寫成同事每天在用的系統。之前在台灣迪卡儂做了三年多網頁設計助理。",
+  "experience": [
+    {
+      "start": "2022/8",
+      "end": "",
+      "title": "行銷企劃",
+      "org": "九九峰動物樂園",
+      "points": [
+        "規劃 Meta 廣告與檔期預算，建置廣告成效戰情室，每天對照花費、官網到站與購票入口點擊",
+        "設計活動來源量測：登記依入口拆解並搭配現場問答，萬聖活動 33.3% 登記來自廣告入口",
+        "4 周年「尋4大作戰」：累計 4,190 次領獎紀錄、2,416 份體驗問卷",
+        "官網 SEO 與 GA4 分析：常見問題結構化資料 0 錯誤，首頁出畫面時間約減半",
+        "自行開發營運系統：夏令營報名（23 個梯次未再超賣）、LINE 電子票券、飯店 QR 核銷、ERP 報表自動抓取（已執行 400 多次）、Google 評論 AI 回覆"
+      ],
+      "cases": [
+        { "slug": "15-meta-ads-warroom", "label": "廣告成效戰情室" },
+        { "slug": "20-campaign-measurement", "label": "活動成效量測" },
+        { "slug": "14-anniversary-find-four", "label": "4 周年尋4大作戰" },
+        { "slug": "01-summer-camp", "label": "夏令營報名系統" },
+        { "slug": "06-erp-automation-spider", "label": "ERP 報表自動抓取" }
+      ]
+    },
+    {
+      "start": "2017/11",
+      "end": "2021/2",
+      "title": "網頁設計助理",
+      "org": "台灣迪卡儂",
+      "points": [
+        "官網商品圖建置、Banner 與 FB 廣告圖設計",
+        "IG 影片、EDM、登陸頁設計與建置"
+      ]
+    },
+    {
+      "start": "2015/11",
+      "end": "2016/9",
+      "title": "副店長",
+      "org": "十二次元巧克力魔法殿",
+      "points": ["甜點與巧克力製作，負責門市日常營運"]
+    }
+  ],
+  "education": [
+    { "start": "2005/9", "end": "2009/6", "school": "南開科技大學", "dept": "休閒事業管理系" }
+  ],
+  "skills": [
+    ["廣告與數據", "Meta Ads、GA4、Google Search Console"],
+    ["開發", "React、Next.js、TypeScript、Tailwind CSS、Node.js、Python、Google Apps Script"],
+    ["資料與後端", "Firebase、Supabase、PostgreSQL、Google Sheets API"],
+    ["設計", "Photoshop、Illustrator、Premiere Pro"],
+    ["證照", "乙級電腦軟體應用技術士、丙級網頁設計技術士"]
+  ]
+}

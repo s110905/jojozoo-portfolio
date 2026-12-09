@@ -4,17 +4,20 @@
   "metrics": [
     {
       "id": "runs",
-      "value": "400+ 次",
-      "label": "累計自動執行",
+      "value": "1,900+ 次",
+      "label": "累計自動執行的任務",
+      "note": "2026-03-31 起 247 天，成功率 98.6%",
       "kind": "measured",
-      "source": "06-erp-automation-spider/README.md 核心優勢；src/data/projects.ts"
+      "period": "截至 2026-12-08",
+      "source": "erpspider 試算表「自動化執行紀錄」分頁：1,987 筆任務（不含測試），成功 1,960"
     },
     {
       "id": "rows",
-      "value": "20,000+ 筆",
-      "label": "自動整理的營收資料",
+      "value": "35,000+ 筆",
+      "label": "2026 年自動整理的營收資料",
       "kind": "measured",
-      "source": "06-erp-automation-spider/README.md 量化成果與 ROI"
+      "period": "2026-01-01 至 2026-12-08",
+      "source": "erpspider 試算表：支付工具 8,013＋商品銷售 7,222＋豐趣應收 14,019＋豐趣收入 6,661＝35,915 列（不含衍生分類表）"
     },
     {
       "id": "diff",

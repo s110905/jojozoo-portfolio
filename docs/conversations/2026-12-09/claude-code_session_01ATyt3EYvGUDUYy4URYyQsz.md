@@ -80,3 +80,8 @@
 - 驗收：build、test:ui、test:analytics 通過；4180 首頁為 v1 且無「懂現場」段，/resume/ 為名片卡＋兩欄。
 - 未決：commit、部署、照片背景、清理 scratchpad worktree 與 4181–4186 預覽。
 - /verify 稽核：無 Critical／High／Medium；4 項 Low 已修正（刪除 portfolio.css 的 about-layout／intro／text／name／portrait 死樣式、case.css 的 resume-hero／resume-actions／resume-link 死樣式；build-cases.mjs 註解移除 PDF 說法；.rv-side 改為寬度大於 900px 且高度至少 900px 才 sticky），case.css?v=20261209-nature-c。build、test:ui、test:analytics 通過後 commit 到 redesign-v2。
+
+## 大頭照換淺色、清理預覽伺服器
+
+- 停止 4181–4186 預覽伺服器（保留 4180 與 5191 dev server）。
+- 大頭照：從 `images/hero_banner.png` 重新裁切 (1185,10,1625,450)，用本機已快取的 rembg u2net 去背（未下載任何檔案），只對頭髮區的原圖亮點做 inpaint（形態學補洞會把邊緣撐出去，已放棄），合成到淺綠 #e8efd6 底，400×400，約 24KB。米白版因與名片卡同色而未採用。舊深紫版備份在 scratchpad `photo/profile-old-dark.jpg`。

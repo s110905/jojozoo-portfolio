@@ -337,8 +337,9 @@ function WebsiteCase() {
 
 function About() {
   return (
-    <section className="portfolio-about" id="about">
+    <section className="portfolio-about" id="about" aria-labelledby="about-title">
       <div className="page-width">
+        <h2 id="about-title" className="visually-hidden">經歷與做事方法</h2>
         <div className="about-ads">
           <div className="about-ads-head">
             <h3 id="about-ads-title">廣告投放經歷</h3>

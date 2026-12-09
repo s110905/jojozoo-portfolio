@@ -85,3 +85,10 @@
 
 - 停止 4181–4186 預覽伺服器（保留 4180 與 5191 dev server）。
 - 大頭照：從 `images/hero_banner.png` 重新裁切 (1185,10,1625,450)，用本機已快取的 rembg u2net 去背（未下載任何檔案），只對頭髮區的原圖亮點做 inpaint（形態學補洞會把邊緣撐出去，已放棄），合成到淺綠 #e8efd6 底，400×400，約 24KB。米白版因與名片卡同色而未採用。舊深紫版備份在 scratchpad `photo/profile-old-dark.jpg`。
+
+## 部署
+
+- 使用者：「部屬」。master 快轉合併 redesign-v2 並 push（4320389..47c4ef9，含先前已在分支上的 3bcdc96、bd7b1e1），由 Cloudflare Pages Git 整合部署，約 40 秒上線。GitHub 身分 s110905 與遠端相符。
+- 正式站驗收：/、/resume/、/cases/、/services/、/case/01-summer-camp/、/reports/ads/ 皆 200；/resume/ 為名片卡版、case.css?v=20261209-nature-c；profile.jpg 24075 bytes。
+- 回退：Cloudflare Pages 後台回退到前一個 production deployment，或 `git revert` 後 push master。
+- 部署後停止 4180 預覽與 5191 dev server（使用者要求）。尚缺：獨立 context 審查（本次只有同 context 的 /verify）。

@@ -105,3 +105,4 @@
 - 使用者：「GA 補一下」。ga.js 的 contact_click 新增不帶 case_slug 的入口白名單：services_ads_cta、services_system_cta、services_email、resume_cta（case_cta 仍要求 slug）；build-cases 四個寄信連結加 data-ga-*；test-analytics 補契約與「/services/、/resume/ 所有 mailto 都要有白名單入口」。build、兩項測試通過，commit 到 redesign-v2，待部署。
 - 使用者：「好」。push redesign-v2:master（671271a..24364c7），約 40 秒上線；正式站 ga.js 含新白名單、/services/ 三個與 /resume/ 一個入口已掛上，主要頁面皆 200。
 - 使用者：「清一下」。刪除 public/reports/ads/report.js（無引用）、portfolio.css 48 條舊元件規則（product-strip、index-*、project-index、hero-actions、advertising-metrics）；首頁 About 區補 visually-hidden 的 h2「經歷與做事方法」，.visually-hidden 改成全域。build、兩項測試通過；375／1280 首頁總高與 About 區高度和正式站完全相同。commit 到 redesign-v2，待部署。
+- 使用者：「好」。push redesign-v2:master（24364c7..332b60b），約 40 秒上線；首頁已有 about-title、report.js 回 404，主要頁面皆 200。

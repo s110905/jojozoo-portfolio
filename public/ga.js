@@ -73,3 +73,8 @@ if (!IS_LOCAL && GA_ID.indexOf('G-X') !== 0) {
     })
   })
 }
+
+// 頁尾年份：靜態頁的年份是 build 當下寫進去的，這裡在瀏覽時換成訪客當地的今年，
+// 跨年不必重新部署。首頁由 React 在瀏覽器端渲染，本來就是即時年份。放在 GA 判斷外，本機也會跑。
+var yearNodes = document.querySelectorAll('[data-current-year]')
+for (var i = 0; i < yearNodes.length; i++) yearNodes[i].textContent = String(new Date().getFullYear())

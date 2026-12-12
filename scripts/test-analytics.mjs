@@ -12,6 +12,7 @@ function loadGa(hostname, { search = '', storage } = {}) {
   const window = { dataLayer }
   const document = {
     createElement: () => ({}),
+    querySelectorAll: () => [],
     head: { appendChild: () => {} },
     addEventListener: (type, listener) => {
       if (type === 'click') clickListener = listener

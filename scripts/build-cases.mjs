@@ -342,7 +342,7 @@ ${breadcrumbLd ? `    <script type="application/ld+json">${breadcrumbLd}</script
       </header>
 ${body}
       <footer class="site-footer">
-        <span>© ${new Date().getFullYear()} Toyo Chang</span>
+        <span>© <span data-current-year>${new Date().getFullYear()}</span> Toyo Chang</span>
         <span class="site-footer-links"><a href="${LINKEDIN}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="${GITHUB}" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/resume/">履歷</a><a href="/services/">服務</a></span>
       </footer>
     </div>
